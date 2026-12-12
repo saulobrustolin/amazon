@@ -31,6 +31,7 @@ import { DashboardModule } from './modules/dashboard/dashboard.module.js';
         idleTtl: '3d',
         trustedOrigins: getAllowedOrigins(),
         cookie: { secure: process.env.COOKIE_SECURE !== 'false' }, },
+        allowInMemoryStorage: true,
     }),
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
