@@ -45,7 +45,7 @@ export class UpsertOrderDto {
 
     @IsOptional({ groups: ['update'] })
     @IsString({ groups: ['create', 'update'] })
-    @Length(13, 13, { message: 'O código deve ter 13 caracteres, exatamente', groups: ['create', 'update'] })
+    @Length(13, undefined, { message: 'O código deve ter pelo menos 13 caracteres', groups: ['create', 'update'] })
     code: string;
 
     @IsOptional({ groups: ['update'] })

@@ -22,7 +22,7 @@ export class CodeOrderService {
     }
 
     @Cron(
-        '0 0,12 * * *', {
+        '0 0,3,6,9,12,15,18,21 * * *', {
         timeZone: 'America/Sao_Paulo',
         waitForCompletion: true,
     })
@@ -30,7 +30,7 @@ export class CodeOrderService {
         const orders = (await this.ordersRepository.find({
             where: {
                 updatedCode: true,
-                deliveredOn: IsNull()
+                deliveredOn: IsNull(),
             },
             select: { code: true }
         }));
