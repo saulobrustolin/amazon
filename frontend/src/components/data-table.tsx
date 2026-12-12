@@ -610,7 +610,7 @@ function OrderForm({
 
         <FormSection title="Cliente e fornecedor">
           <div className="grid gap-4 sm:grid-cols-2">
-            <TextField label="Cliente" placeholder="Digite a URL do cliente" autoComplete="off" {...textProps("client")} />
+            <TextField label="Cliente" placeholder="Digite o nome do cliente" autoComplete="off" {...textProps("client")} />
             <TextField
               label="Fornecedor"
               autoComplete="off"
