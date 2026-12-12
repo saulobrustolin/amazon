@@ -27,7 +27,8 @@ export class OrdersService {
             skip: pagination.skip,
             take: pagination.limit,
             order: {
-                deliveredOn: 'DESC'
+                deliveredOn: 'DESC',
+                createdAt: 'DESC'
             }
         });
 
@@ -72,5 +73,9 @@ export class OrdersService {
         );
 
         return toOrder(saved);
+    }
+
+    async delete(id: number) {
+        await this.repo.delete({ id });
     }
 }

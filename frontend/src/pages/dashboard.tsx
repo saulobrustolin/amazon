@@ -24,7 +24,7 @@ export default function Dashboard() {
                     title: "Pedido criado",
                     description: ""
                 });
-                queryClient.invalidateQueries({ queryKey: ['orders'] })
+                queryClient.invalidateQueries({ queryKey: ['orders'] });
             })
             .catch(err => toast.add({
                 title: 'Pedido falhou',
@@ -34,10 +34,13 @@ export default function Dashboard() {
 
     const handleDelete = async (order: Order) => {
         await api.delete(`/orders/${order.id}`)
-            .then(() => toast.add({
-                title: "Deleção concluída",
-                description: `Pedido nº${order.id} foi excluída`
-            }))
+            .then(() => {
+                toast.add({
+                    title: "Deleção concluída",
+                    description: `Pedido nº${order.id} foi excluída`
+                });
+                queryClient.invalidateQueries({ queryKey: ['orders'] });
+            })
             .catch(err => toast.add({
                 title: "Erro na deleção do pedido",
                 description: err
