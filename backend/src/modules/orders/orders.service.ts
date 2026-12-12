@@ -1,0 +1,77 @@
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Order } from './entities/order.entity.js';
+import { paginate, Paginated, PaginationQueryDto } from '../../utils/pagination.js';
+import { UpsertOrderDto } from './dto/upsert-order.entity.js';
+import { IOrder, toOrder } from './mappers/order.mapper.js';
+import { validate } from 'class-validator';
+import { group } from 'console';
+
+@Injectable()
+export class OrdersService {
+    constructor(
+        @InjectRepository(Order)
+        private readonly repo: Repository<Order>
+    ) { }
+
+    async find(id: number) {
+        const found = await this.repo.findOneBy({ id });
+        if (!found) throw new NotFoundException("Não foi encontrado essa ordem");
+
+        return found;
+    }
+
+    async findAll(pagination: PaginationQueryDto): Promise<Paginated<Order>> {
+        const result = await this.repo.findAndCount({
+            skip: pagination.skip,
+            take: pagination.limit,
+            order: {
+                deliveredOn: 'DESC'
+            }
+        });
+
+        return paginate(result, pagination);
+    }
+
+    async upsert(dto: UpsertOrderDto): Promise<IOrder> {
+        const data = {
+            name: dto.name,
+            submissionDate: dto.submissionDate,
+            cost: dto.cost,
+            price: dto.price,
+            comission: dto.comission,
+            supplier: dto.supplier,
+            code: dto.code,
+            updatedCode: dto.updatedCode,
+            client: dto.client,
+            urlOrder: dto.urlOrder,
+            deliveredOn: dto.deliveredOn
+        }
+
+        if (dto.id) {
+            const existing = await this.repo.preload({ id: dto.id, ...data });
+
+            if (!existing)
+                throw new NotFoundException(`O pedido n°${dto.id} não encontrada`);
+            
+            const errors = await validate(dto, { groups: ['update'] });
+            if (errors.length > 0) {
+                throw new BadRequestException(errors);
+            }
+
+            return toOrder(await this.repo.save(existing));
+        }
+
+        const errors = await validate(dto, { groups: ['create'] });
+        if (errors.length > 0) {
+            throw new BadRequestException(errors);
+        }
+
+        const saved = await this.repo.save(
+            this.repo.create(data),
+        );
+
+        return toOrder(saved);
+    }
+}
