@@ -45,8 +45,7 @@ export class OrdersService {
             code: dto.code,
             updatedCode: dto.updatedCode,
             client: dto.client,
-            urlOrder: dto.urlOrder,
-            deliveredOn: dto.deliveredOn
+            urlOrder: dto.urlOrder
         }
 
         if (dto.id) {

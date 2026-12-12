@@ -94,14 +94,13 @@ import {
   RiMore2Line,
   RiSkipLeftLine,
   RiSkipRightLine,
+  RiAddLine,
 } from "@remixicon/react"
 import type { Order } from "@/features/orders/entities/order.entity"
 
-/* -------------------------------------------------------------------------- */
-/*                                   Tipos                                    */
-/* -------------------------------------------------------------------------- */
+type OrderDialogMode = "edit" | "clone" | "create"
 
-type OrderDialogMode = "edit" | "clone"
+type OrderDialogState = { mode: OrderDialogMode; order: Order | null }
 
 type OrderRowActions = {
   onEdit: (order: Order) => void
@@ -109,11 +108,35 @@ type OrderRowActions = {
   onDelete: (order: Order) => void
 }
 
-/** Campos que o usuário pode editar no Dialog. */
+const NEW_ORDER_DEFAULTS: Omit<NewOrder, EditableField> = {
+  status: "PENDING",
+}
+
+const DIALOG_TEXT: Record<
+  OrderDialogMode,
+  { title: string; description: string; submit: string }
+> = {
+  create: {
+    title: "Novo pedido",
+    description: "Preencha os dados para cadastrar um novo pedido.",
+    submit: "Criar pedido",
+  },
+  edit: {
+    title: "Editar pedido",
+    description: "Altere os dados do pedido e salve as alterações.",
+    submit: "Salvar alterações",
+  },
+  clone: {
+    title: "Duplicar pedido",
+    description:
+      "Um novo pedido será criado com os dados abaixo. Ajuste o que precisar antes de salvar.",
+    submit: "Criar cópia",
+  },
+}
+
 const EDITABLE_FIELDS = [
   "name",
   "submissionDate",
-  "deliveredOn",
   "code",
   "client",
   "urlOrder",
@@ -142,7 +165,7 @@ type OrderFormValues = {
 
 type OrderFormPayload = Pick<Order, EditableField>
 
-export type NewOrder = Omit<Order, "id" | "createdAt" | "updatedAt">
+export type NewOrder = Omit<Order, "id" | "createdAt" | "updatedAt" | "deliveredOn">
 
 type FieldErrors = Partial<Record<keyof OrderFormValues, string>>
 
@@ -178,7 +201,28 @@ function getErrorMessage(error: unknown, fallback: string): string {
   return error instanceof Error && error.message ? error.message : fallback
 }
 
-function toFormValues(order: Order, mode: OrderDialogMode): OrderFormValues {
+function todayInputValue(): string {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
+}
+
+function toFormValues(order: Order | null, mode: OrderDialogMode): OrderFormValues {
+  if (!order) {
+    return {
+      name: "",
+      submissionDate: todayInputValue(),
+      deliveredOn: "",
+      code: "",
+      client: "",
+      urlOrder: "",
+      updatedCode: false,
+      supplier: "",
+      cost: "",
+      price: "",
+      comission: "",
+    }
+  }
+
   return {
     name: mode === "clone" ? `${order.name} (cópia)` : order.name,
     submissionDate: toDateInputValue(order.submissionDate),
@@ -213,18 +257,25 @@ function moneyField(message: string) {
 const orderFormSchema = z.object({
   name: z.string().trim().min(1, "Informe o nome do pedido."),
   submissionDate: z.string().min(1, "Informe a data de envio."),
-  deliveredOn: z.string().transform((value) => value || null),
   code: z.string().trim(),
   client: z.string().trim().min(1, "Informe o cliente."),
   urlOrder: z
     .string()
     .trim()
+    .min(1, "Informe a URL da ordem")
     .refine(
       (value) => value === "" || isValidUrl(value),
       "Informe uma URL válida (começando com http:// ou https://)."
     ),
   updatedCode: z.boolean(),
-  supplier: z.string().trim(),
+  supplier: z
+    .string()
+    .trim()
+    .min(1, "Informe a URL do fornecedor")
+    .refine(
+      (value) => value === "" || isValidUrl(value),
+      "Informe uma URL válida (começando com http:// ou https://)."
+    ),
   cost: moneyField("Informe um custo válido (ex.: 120,50)."),
   price: moneyField("Informe um preço final válido (ex.: 199,90)."),
   comission: moneyField("Informe uma comissão válida (ex.: 15,00)."),
@@ -246,10 +297,6 @@ function parseFormValues(
   }
   return { ok: false, errors }
 }
-
-/* -------------------------------------------------------------------------- */
-/*                                   Tabela                                   */
-/* -------------------------------------------------------------------------- */
 
 const features = tableFeatures({
   columnFilteringFeature,
@@ -377,10 +424,10 @@ function createColumns(actions: OrderRowActions) {
         <p>
           {row.original.deliveredOn
             ? `${Math.floor(
-                (new Date().getTime() -
-                  new Date(row.original.deliveredOn).getTime()) /
-                  (1000 * 60 * 60 * 24)
-              )} dias atrás`
+              (new Date().getTime() -
+                new Date(row.original.deliveredOn).getTime()) /
+              (1000 * 60 * 60 * 24)
+            )} dias atrás`
             : "-"}
         </p>
       ),
@@ -481,7 +528,7 @@ function OrderForm({
   onSubmit,
 }: {
   mode: OrderDialogMode
-  order: Order
+  order: Order | null
   isPending: boolean
   onSubmit: (payload: OrderFormPayload) => Promise<void>
 }) {
@@ -524,17 +571,13 @@ function OrderForm({
     }
   }
 
-  const isEdit = mode === "edit"
+  const text = DIALOG_TEXT[mode]
 
   return (
     <form onSubmit={handleSubmit} className="grid gap-6" noValidate>
       <DialogHeader>
-        <DialogTitle>{isEdit ? "Editar pedido" : "Duplicar pedido"}</DialogTitle>
-        <DialogDescription>
-          {isEdit
-            ? "Altere os dados do pedido e salve as alterações."
-            : "Um novo pedido será criado com os dados abaixo. Ajuste o que precisar antes de salvar."}
-        </DialogDescription>
+        <DialogTitle>{text.title}</DialogTitle>
+        <DialogDescription>{text.description}</DialogDescription>
       </DialogHeader>
 
       <fieldset
@@ -542,15 +585,15 @@ function OrderForm({
         className="-mx-1 grid max-h-[60vh] gap-6 overflow-y-auto px-1 pb-1"
       >
         <FormSection title="Pedido">
-          <TextField label="Nome" autoComplete="off" {...textProps("name")} />
+          <TextField label="Nome" placeholder="Digite o nome do produto" autoComplete="off" {...textProps("name")} />
           <div className="grid gap-4 sm:grid-cols-2">
-            <TextField label="Código" autoComplete="off" {...textProps("code")} />
+            <TextField label="Código" placeholder="Digite o código" autoComplete="off" {...textProps("code")} />
           </div>
           <TextField
             label="URL do pedido"
             type="url"
             inputMode="url"
-            placeholder="https://"
+            placeholder="Digite a URL do pedido"
             autoComplete="off"
             {...textProps("urlOrder")}
           />
@@ -567,7 +610,7 @@ function OrderForm({
 
         <FormSection title="Cliente e fornecedor">
           <div className="grid gap-4 sm:grid-cols-2">
-            <TextField label="Cliente" autoComplete="off" {...textProps("client")} />
+            <TextField label="Cliente" placeholder="Digite a URL do cliente" autoComplete="off" {...textProps("client")} />
             <TextField
               label="Fornecedor"
               autoComplete="off"
@@ -578,18 +621,11 @@ function OrderForm({
         </FormSection>
 
         <FormSection title="Datas">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <TextField
-              label="Data de envio"
-              type="date"
-              {...textProps("submissionDate")}
-            />
-            <TextField
-              label="Enviado em"
-              type="date"
-              {...textProps("deliveredOn")}
-            />
-          </div>
+          <TextField
+            label="Data de envio"
+            type="date"
+            {...textProps("submissionDate")}
+          />
         </FormSection>
 
         <FormSection title="Valores">
@@ -633,11 +669,7 @@ function OrderForm({
           {isPending && (
             <RiLoader4Line className="animate-spin" data-icon="inline-start" />
           )}
-          {isPending
-            ? "Salvando..."
-            : isEdit
-              ? "Salvar alterações"
-              : "Criar cópia"}
+          {isPending ? "Salvando..." : text.submit}
         </Button>
       </DialogFooter>
     </form>
@@ -652,7 +684,7 @@ function OrderFormDialog({
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
-  state: { mode: OrderDialogMode; order: Order } | null
+  state: OrderDialogState | null
   onSubmit: (payload: OrderFormPayload) => Promise<void>
 }) {
   const [isPending, setIsPending] = React.useState(false)
@@ -679,7 +711,7 @@ function OrderFormDialog({
         {state && (
           <OrderForm
             // Recria o form (e reinicia os valores) a cada pedido/modo diferente.
-            key={`${state.mode}-${state.order.id}`}
+            key={`${state.mode}-${state.order?.id ?? "new"}`}
             mode={state.mode}
             order={state.order}
             isPending={isPending}
@@ -798,15 +830,15 @@ export function DataTable({
   )
   const [sorting, setSorting] = React.useState<SortingState>([])
 
-  // Estado dos dialogs. O "open" é separado do pedido selecionado para que o
-  // conteúdo continue visível durante a animação de saída.
-  const [formDialog, setFormDialog] = React.useState<{
-    mode: OrderDialogMode
-    order: Order
-  } | null>(null)
+  const [formDialog, setFormDialog] = React.useState<OrderDialogState | null>(null)
   const [isFormDialogOpen, setIsFormDialogOpen] = React.useState(false)
   const [orderToDelete, setOrderToDelete] = React.useState<Order | null>(null)
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = React.useState(false)
+
+  function openCreateDialog() {
+    setFormDialog({ mode: "create", order: null })
+    setIsFormDialogOpen(true)
+  }
 
   const columns = React.useMemo(
     () =>
@@ -876,17 +908,20 @@ export function DataTable({
 
   async function handleFormSubmit(payload: OrderFormPayload) {
     if (!formDialog) return
-    if (formDialog.mode === "edit") {
-      await onUpsert({ ...formDialog.order, ...payload })
-    } else {
-      const {
-        id: _id,
-        createdAt: _createdAt,
-        updatedAt: _updatedAt,
-        ...original
-      } = formDialog.order
-      await onUpsert({ ...original, ...payload })
+    const { mode, order } = formDialog
+
+    if (mode === "create" || !order) {
+      await onUpsert({ ...NEW_ORDER_DEFAULTS, ...payload })
+      return
     }
+
+    if (mode === "edit") {
+      await onUpsert({ ...order, ...payload })
+      return
+    }
+
+    const { id: _id, createdAt: _createdAt, updatedAt: _updatedAt, ...original } = order
+    await onUpsert({ ...original, ...payload })
   }
 
   async function handleDeleteConfirm(order: Order) {
@@ -927,6 +962,10 @@ export function DataTable({
                 ))}
             </DropdownMenuContent>
           </DropdownMenu>
+          <Button size="sm" onClick={openCreateDialog}>
+            <RiAddLine data-icon="inline-start" />
+            Novo pedido
+          </Button>
         </div>
       </div>
 

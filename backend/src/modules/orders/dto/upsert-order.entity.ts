@@ -61,8 +61,4 @@ export class UpsertOrderDto {
     @IsString({ groups: ['create', 'update'] })
     @IsNotEmpty({ message: 'O endereço do pedido é obrigatório', groups: ['create', 'update'] })
     urlOrder: string;
-
-    @IsOptional({ groups: ['update'] })
-    @IsDateString({}, { groups: ['create', 'update'] })
-    deliveredOn: string;
 }
