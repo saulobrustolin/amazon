@@ -1,4 +1,5 @@
-import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { Column, CreateDateColumn, Entity, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { Order } from "../../orders/entities/order.entity.js";
 
 export enum Supplier {
     SHOPEE = 'shopee',
@@ -26,17 +27,14 @@ export class Product {
     @Column({ type: 'enum', enum: Supplier, name:'fornecedor' })
     supplier: Supplier;
 
-    @Column({ type: 'integer', name: 'custo_centavos' })
+    @Column({ type: 'decimal', name: 'custo_centavos' })
     cost: number;
 
-    @Column({ type: 'integer', name: 'preco_centavos' })
+    @Column({ type: 'decimal', name: 'preco_centavos' })
     price: number;
 
-    @Column({ type: 'integer', name: 'comissao_bps' })
+    @Column({ type: 'decimal', name: 'comissao_bps' })
     comission: number;
-
-    @Column({ type: 'integer', name: 'cpa_centavos', nullable: true })
-    cpa: number | null;
 
     @Column({ type: 'bool', name: 'ativo', default: true })
     isActive: boolean;
@@ -52,4 +50,7 @@ export class Product {
         
     @UpdateDateColumn({ name: 'atualizado_em' })
     updatedAt: Date;
+
+    @OneToMany(() => Order, o => o.product)
+    orders: Order[]
 }

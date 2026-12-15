@@ -10,9 +10,9 @@ import { OrdersModule } from './modules/orders/orders.module.js';
 import { ProductsModule } from './modules/products/products.module.js';
 import { CodesModule } from './modules/codes/codes.module.js';
 import { ScheduleModule } from '@nestjs/schedule';
-import { GlobalHttpModule } from './modules/http/global-http.module.js';
 import { getAllowedOrigins } from './config/origins.js';
 import { DashboardModule } from './modules/dashboard/dashboard.module.js';
+import { NotificationsModule } from './modules/notifications/notifications.module.js';
 
 @Module({
   imports: [
@@ -54,8 +54,8 @@ import { DashboardModule } from './modules/dashboard/dashboard.module.js';
     OrdersModule,
     ProductsModule,
     CodesModule,
-    GlobalHttpModule,
-    DashboardModule
+    DashboardModule,
+    NotificationsModule
   ],
   controllers: [],
   providers: [],

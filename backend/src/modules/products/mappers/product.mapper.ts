@@ -9,7 +9,6 @@ export interface IProduct {
     supplier: Supplier;
     cost: number;
     price: number;
-    cpa: number | null;
     isActive: boolean;
     variations: string | null;
     unit: number;
@@ -26,7 +25,6 @@ export function toProduct(p: Product): IProduct {
         supplier: p.supplier,
         cost: p.cost,
         price: p.price,
-        cpa: p.cpa,
         isActive: p.isActive,
         variations: p.variations,
         unit: p.unit,

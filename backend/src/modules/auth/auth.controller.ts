@@ -37,10 +37,4 @@ export class AuthController {
   async logout() {
     if (!(await this.signInService.signOut())) throw new UnauthorizedException();
   }
-
-  @Get('me')
-  @HttpCode(200)
-  async me(@CurrentUser() me: User) {
-    return await me;
-  }
 }

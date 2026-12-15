@@ -12,7 +12,7 @@ export function ProtectedRoute() {
   useEffect(() => {
     let cancelled = false;
     api
-      .get<User>('/auth/me')
+      .get<User>('/users/me')
       .then(({ data }) => { if (!cancelled) { setUser(data); setStatus('ok'); } })
       .catch(() => { if (!cancelled) setStatus('denied'); });
     return () => { cancelled = true; };

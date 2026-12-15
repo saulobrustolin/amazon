@@ -3,7 +3,7 @@ import { Cron } from "@nestjs/schedule";
 import { InjectRepository } from "@nestjs/typeorm";
 import { IsNull, Repository } from "typeorm";
 import { Order } from "../entities/order.entity.js";
-import { HttpClient } from "@nestjs/http-client";
+import { HttpClient, InjectHttpClient } from "@nestjs/http-client";
 import { CodeResponseDto, StatusCode } from "./dto/code-response.dto.js";
 
 @Injectable()
@@ -11,7 +11,12 @@ export class CodeOrderService {
     constructor(
         @InjectRepository(Order)
         private readonly ordersRepository: Repository<Order>,
-        private readonly http: HttpClient,
+
+        @InjectHttpClient('cainiao')
+        private readonly cainiaoHttp: HttpClient,
+
+        @InjectHttpClient('webhook')
+        private readonly webhookHttp: HttpClient,
     ) { }
     private readonly logger = new Logger(CodeOrderService.name);
 
@@ -46,7 +51,7 @@ export class CodeOrderService {
         const results = await Promise.all(
             batches.map(async (b, idx) => {
                 try {
-                    const res = await this.http.get<CodeResponseDto>('', {
+                    const res = await this.cainiaoHttp.get<CodeResponseDto>('', {
                         query: { mailNos: b },
                     });
                     if (!res.data.success) return [];
@@ -72,5 +77,17 @@ export class CodeOrderService {
         const updated = updates.reduce((sum, r) => sum + (r.affected ?? 0), 0);
 
         this.logger.debug(`[ORDER CRON CODE] Foram atualizados ${updated} códigos.`);
+        if (updated) {
+            void this.webhookHttp.post('/', {
+                json: {
+                    title: 'amazon / códigos',
+                    body: `foram atualizados ${updated} códigos`,
+                    ttl: 600
+                }
+            })
+                .catch(error => {
+                    this.logger.error('Erro ao enviar webhook', error);
+                });
+        }
     }
 }

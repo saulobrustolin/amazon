@@ -1,12 +1,11 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { FindOptionsWhere, ILike, Repository } from 'typeorm';
 import { Order } from './entities/order.entity.js';
 import { paginate, Paginated, PaginationQueryDto } from '../../utils/pagination.js';
 import { UpsertOrderDto } from './dto/upsert-order.entity.js';
 import { IOrder, toOrder } from './mappers/order.mapper.js';
 import { validate } from 'class-validator';
-import { group } from 'console';
 
 @Injectable()
 export class OrdersService {
@@ -22,17 +21,25 @@ export class OrdersService {
         return found;
     }
 
-    async findAll(pagination: PaginationQueryDto): Promise<Paginated<Order>> {
+    async findAll(pagination: PaginationQueryDto): Promise<Paginated<IOrder>> {
+        const query = pagination.query?.trim();
+        const term = query ? `%${query.replace(/[\\%_]/g, '\\$&')}%` : undefined;
+
+        const where: FindOptionsWhere<Order>[] | undefined = term ? [{ order: ILike(term) }, { product: { name: ILike(term) } }] : undefined;
+
         const result = await this.repo.findAndCount({
+            where,
             skip: pagination.skip,
             take: pagination.limit,
             order: {
                 deliveredOn: 'DESC',
-                createdAt: 'DESC'
-            }
+                createdAt: 'DESC',
+                id: 'DESC'
+            },
+            relations: { product: true }
         });
 
-        return paginate(result, pagination);
+        return paginate(result, pagination, toOrder);
     }
 
     async upsert(dto: UpsertOrderDto): Promise<IOrder> {
@@ -46,7 +53,7 @@ export class OrdersService {
             code: dto.code,
             updatedCode: dto.updatedCode,
             client: dto.client,
-            urlOrder: dto.urlOrder
+            order: dto.order
         }
 
         if (dto.id) {

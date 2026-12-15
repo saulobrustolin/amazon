@@ -20,14 +20,14 @@ export class DashboardService {
         const [orders, expenses, orderNotUpdated] = await Promise.all([
             this.repo
                 .createQueryBuilder('o')
-                .select('COALESCE(SUM(o.preco_centavos * (1 - o.comissao_bps::numeric / 10000)), 0) / 100', 'invoicing')
-                .addSelect('COALESCE(SUM(o.custo_centavos), 0)::numeric / 100', 'cost')
+                .select('COALESCE(SUM(o.preco_centavos * (1 - o.comissao_bps / 100)), 0)', 'invoicing')
+                .addSelect('COALESCE(SUM(o.custo_centavos), 0)', 'cost')
                 .where('o.createdAt >= :from', { from })
                 .getRawOne<{ invoicing: string; cost: string }>(),
 
             this.expenseRepo
                 .createQueryBuilder('e')
-                .select('COALESCE(SUM(e.valor_centavos), 0)::numeric / 100', 'total')
+                .select('COALESCE(SUM(e.valor_centavos), 0)', 'total')
                 .where('e.createdAt >= :from', { from })
                 .getRawOne<{ total: string }>(),
 

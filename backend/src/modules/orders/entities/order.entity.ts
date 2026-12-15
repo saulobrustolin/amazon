@@ -1,4 +1,10 @@
-import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { Product } from "../../products/entities/product.entity.js";
+
+enum Plataform {
+    SHOPEE = 'shopee',
+    ALIEXPRESS = 'aliexpress'
+}
 
 @Entity('pedidos')
 export class Order {
@@ -6,19 +12,16 @@ export class Order {
     @PrimaryGeneratedColumn()
     id: number;
 
-    @Column({ type: 'text', name: 'nome' })
-    name: string;
-
     @Column({ type: 'date', name: 'data_envio' })
     submissionDate: string;
 
-    @Column({ type: 'integer', name: 'custo_centavos' })
+    @Column({ type: 'decimal', name: 'custo_centavos' })
     cost: number;
 
-    @Column({ type: 'integer', name: 'preco_centavos' })
+    @Column({ type: 'decimal', name: 'preco_centavos' })
     price: number;
 
-    @Column({ type: 'integer', name: 'comissao_bps' })
+    @Column({ type: 'decimal', name: 'comissao_bps' })
     comission: number;
 
     @Column({ type: 'text', name: 'fornecedor_url' })
@@ -33,8 +36,8 @@ export class Order {
     @Column({ type: 'text', name: 'cliente' })
     client: string;
 
-    @Column({ type: 'text', name: 'pedido_url' })
-    urlOrder: string;
+    @Column({ type: 'text', name: 'pedido' })
+    order: string;
 
     @Column({ type: 'date', name: 'entregue_em', nullable: true })
     deliveredOn: string | null;
@@ -44,4 +47,8 @@ export class Order {
     
     @UpdateDateColumn({ name: 'atualizado_em' })
     updatedAt: Date;
+
+    @ManyToOne(() => Product, p => p.orders)
+    @JoinColumn({ name: 'product_id' })
+    product: Product;
 }

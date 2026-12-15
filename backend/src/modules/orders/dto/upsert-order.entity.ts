@@ -45,6 +45,11 @@ export class UpsertOrderDto {
 
     @IsOptional({ groups: ['update'] })
     @IsString({ groups: ['create', 'update'] })
+    @IsNotEmpty({ message: 'O n° do pedido é obrigatório', groups: ['create', 'update'] })
+    order: string;
+
+    @IsOptional({ groups: ['update'] })
+    @IsString({ groups: ['create', 'update'] })
     @Length(13, undefined, { message: 'O código deve ter pelo menos 13 caracteres', groups: ['create', 'update'] })
     code: string;
 
@@ -56,9 +61,4 @@ export class UpsertOrderDto {
     @IsString({ groups: ['create', 'update'] })
     @IsNotEmpty({ message: 'O cliente é obrigatório', groups: ['create', 'update'] })
     client: string;
-
-    @IsOptional({ groups: ['update'] })
-    @IsString({ groups: ['create', 'update'] })
-    @IsNotEmpty({ message: 'O endereço do pedido é obrigatório', groups: ['create', 'update'] })
-    urlOrder: string;
 }

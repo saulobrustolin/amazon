@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { IsInt, IsOptional, Max, Min } from 'class-validator';
+import { IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
 
 export class PaginationQueryDto {
   @IsOptional()
@@ -14,6 +14,11 @@ export class PaginationQueryDto {
   @Min(1)
   @Max(100)
   limit: number = 10;
+
+  @IsOptional()
+  @Type(() => String)
+  @IsString()
+  query?: string
 
   get skip(): number {
     return (this.page - 1) * this.limit;
@@ -30,12 +35,18 @@ export interface Paginated<T> {
   };
 }
 
-export function paginate<T>(
+export function paginate<T, R = T>(
   [data, total]: [T[], number],
   { page, limit }: PaginationQueryDto,
-): Paginated<T> {
+  mapper?: (item: T) => R,
+): Paginated<R> {
   return {
-    data,
-    meta: { page, limit, total, totalPages: Math.ceil(total / limit) },
+    data: mapper ? data.map(mapper) : data as unknown as R[],
+    meta: {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
+    },
   };
 }

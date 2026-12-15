@@ -7,7 +7,7 @@ export const order = z.object({
   deliveredOn: z.string().nullable(),
   code: z.string(),
   client: z.string(),
-  urlOrder: z.string(),
+  order: z.string(),
   updatedCode: z.boolean(),
   status: z.string(),
   supplier: z.string(),

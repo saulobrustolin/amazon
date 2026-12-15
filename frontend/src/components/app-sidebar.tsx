@@ -18,145 +18,284 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { Switch } from "@/components/ui/switch"
-import { RiInboxLine, RiFileLine, RiSendPlaneLine, RiArchiveLine, RiDeleteBinLine, RiCommandLine } from "@remixicon/react"
+import { RiInboxLine, RiCommandLine, RiNotificationLine } from "@remixicon/react"
 import type { User } from "@/auth/ProtectedRoute"
+import { getOrders } from "@/features/orders/services/orders.service"
+import { formatDate, useDebouncedValue } from "@/lib/utils"
+import { Spinner } from "./ui/spinner"
 
-// This is sample data
-const data = {
-  user: {
-    name: "shadcn",
-    email: "m@example.com",
-    avatar: "/avatars/shadcn.jpg",
+type ListItem = {
+  id: string
+  title: string
+  subtitle: string
+  date: string
+  description: string
+  url: string
+}
+
+type NavItem = {
+  id: string
+  title: string
+  icon: React.ReactNode
+  url: string
+  searchPlaceholder?: string
+  isActive: true
+  fetchItems: (params: FetchParams) => Promise<FetchResult>
+}
+
+type FetchParams = {
+  page: number
+  query: string
+  signal: AbortSignal
+}
+
+type FetchResult = {
+  items: ListItem[]
+  hasMore: boolean
+}
+
+const PAGE_SIZE = 10
+
+const navMain: NavItem[] = [
+  {
+    id: "notificacoes",
+    title: "Notificações",
+    url: "#",
+    icon: (
+      <RiNotificationLine
+      />
+    ),
+    isActive: true,
+    searchPlaceholder: "Digite o pedido...",
+    fetchItems: async ({ page, query, signal }): Promise<FetchResult> => {
+      const response = await getOrders({ page, limit: PAGE_SIZE, query }, signal);
+
+      return {
+        items: response.data.map((o) => ({
+          id: String(o.id),
+          title: o.name,
+          subtitle: o.order,
+          date: formatDate(o.submissionDate),
+          description: "",
+          url: `https://sellercentral.amazon.com.br/orders-v3/order/${o.order}`,
+        })),
+        hasMore: response.meta.totalPages > page,
+      }
+    }
   },
-  navMain: [
-    {
-      title: "Inbox",
-      url: "#",
-      icon: (
-        <RiInboxLine
-        />
-      ),
-      isActive: true,
+  {
+    id: "pedidos",
+    title: "Pedidos",
+    url: "#",
+    icon: (
+      <RiInboxLine
+      />
+    ),
+    isActive: true,
+    searchPlaceholder: "Digite o pedido...",
+    fetchItems: async ({ page, query, signal }): Promise<FetchResult> => {
+      const response = await getOrders({ page, limit: PAGE_SIZE, query }, signal);
+
+      return {
+        items: response.data.map((o) => ({
+          id: String(o.id),
+          title: o.name,
+          subtitle: o.order,
+          date: formatDate(o.submissionDate),
+          description: "",
+          url: `https://sellercentral.amazon.com.br/orders-v3/order/${o.order}`,
+        })),
+        hasMore: response.meta.totalPages > page,
+      }
+    }
+  }
+]
+
+type ListState = {
+  items: ListItem[];
+  page: number;
+  hasMore: boolean;
+  status: "loading" | "idle" | "error";
+  error: string | null;
+}
+
+const initialListState: ListState = {
+  items: [],
+  page: 0,
+  hasMore: true,
+  status: "loading",
+  error: null,
+}
+
+function useInfiniteItems(tab: NavItem, query: string) {
+  const [state, setState] = React.useState<ListState>(initialListState)
+  const controllerRef = React.useRef<AbortController | null>(null)
+
+  const load = React.useCallback(
+    async (page: number) => {
+      controllerRef.current?.abort()
+      const controller = new AbortController()
+      controllerRef.current = controller
+
+      setState((s) => ({ ...s, status: "loading", error: null }))
+
+      try {
+        const result = await tab.fetchItems({ page, query, signal: controller.signal })
+        if (controller.signal.aborted) return
+
+        setState((s) => {
+          const base = page === 1 ? [] : s.items
+          const seen = new Set(base.map((item) => item.id))
+          const novos = result.items.filter((item) => !seen.has(item.id))
+
+          return {
+            items: [...base, ...novos],
+            page,
+            hasMore: result.hasMore,
+            status: "idle",
+            error: null,
+          }
+        })
+      } catch (err: unknown) {
+        if (controller.signal.aborted) return
+        setState((s) => ({
+          ...s,
+          status: "error",
+          error: err instanceof Error ? err.message : "Erro ao carregar os dados",
+        }))
+      }
     },
-    {
-      title: "Drafts",
-      url: "#",
-      icon: (
-        <RiFileLine
-        />
-      ),
-      isActive: false,
-    },
-    {
-      title: "Sent",
-      url: "#",
-      icon: (
-        <RiSendPlaneLine
-        />
-      ),
-      isActive: false,
-    },
-    {
-      title: "Junk",
-      url: "#",
-      icon: (
-        <RiArchiveLine
-        />
-      ),
-      isActive: false,
-    },
-    {
-      title: "Trash",
-      url: "#",
-      icon: (
-        <RiDeleteBinLine
-        />
-      ),
-      isActive: false,
-    },
-  ],
-  mails: [
-    {
-      name: "William Smith",
-      email: "williamsmith@example.com",
-      subject: "Meeting Tomorrow",
-      date: "09:34 AM",
-      teaser:
-        "Hi team, just a reminder about our meeting tomorrow at 10 AM.\nPlease come prepared with your project updates.",
-    },
-    {
-      name: "Alice Smith",
-      email: "alicesmith@example.com",
-      subject: "Re: Project Update",
-      date: "Yesterday",
-      teaser:
-        "Thanks for the update. The progress looks great so far.\nLet's schedule a call to discuss the next steps.",
-    },
-    {
-      name: "Bob Johnson",
-      email: "bobjohnson@example.com",
-      subject: "Weekend Plans",
-      date: "2 days ago",
-      teaser:
-        "Hey everyone! I'm thinking of organizing a team outing this weekend.\nWould you be interested in a hiking trip or a beach day?",
-    },
-    {
-      name: "Emily Davis",
-      email: "emilydavis@example.com",
-      subject: "Re: Question about Budget",
-      date: "2 days ago",
-      teaser:
-        "I've reviewed the budget numbers you sent over.\nCan we set up a quick call to discuss some potential adjustments?",
-    },
-    {
-      name: "Michael Wilson",
-      email: "michaelwilson@example.com",
-      subject: "Important Announcement",
-      date: "1 week ago",
-      teaser:
-        "Please join us for an all-hands meeting this Friday at 3 PM.\nWe have some exciting news to share about the company's future.",
-    },
-    {
-      name: "Sarah Brown",
-      email: "sarahbrown@example.com",
-      subject: "Re: Feedback on Proposal",
-      date: "1 week ago",
-      teaser:
-        "Thank you for sending over the proposal. I've reviewed it and have some thoughts.\nCould we schedule a meeting to discuss my feedback in detail?",
-    },
-    {
-      name: "David Lee",
-      email: "davidlee@example.com",
-      subject: "New Project Idea",
-      date: "1 week ago",
-      teaser:
-        "I've been brainstorming and came up with an interesting project concept.\nDo you have time this week to discuss its potential impact and feasibility?",
-    },
-    {
-      name: "Olivia Wilson",
-      email: "oliviawilson@example.com",
-      subject: "Vacation Plans",
-      date: "1 week ago",
-      teaser:
-        "Just a heads up that I'll be taking a two-week vacation next month.\nI'll make sure all my projects are up to date before I leave.",
-    },
-    {
-      name: "James Martin",
-      email: "jamesmartin@example.com",
-      subject: "Re: Conference Registration",
-      date: "1 week ago",
-      teaser:
-        "I've completed the registration for the upcoming tech conference.\nLet me know if you need any additional information from my end.",
-    },
-    {
-      name: "Sophia White",
-      email: "sophiawhite@example.com",
-      subject: "Team Dinner",
-      date: "1 week ago",
-      teaser:
-        "To celebrate our recent project success, I'd like to organize a team dinner.\nAre you available next Friday evening? Please let me know your preferences.",
-    },
-  ],
+    [tab, query]
+  )
+
+  React.useEffect(() => {
+    setState(initialListState)
+    void load(1)
+    return () => controllerRef.current?.abort()
+  }, [load])
+
+  const { status, hasMore, page } = state
+
+  const loadMore = React.useCallback(() => {
+    if (status === "idle" && hasMore) void load(page + 1)
+  }, [status, hasMore, page, load])
+
+  const retry = React.useCallback(() => {
+    void load(page + 1)
+  }, [page, load])
+
+  return { ...state, loadMore, retry }
+}
+
+function LoadMoreTrigger({
+  onVisible,
+  enabled,
+}: {
+  onVisible: () => void
+  enabled: boolean
+}) {
+  const ref = React.useRef<HTMLDivElement>(null)
+
+  React.useEffect(() => {
+    const el = ref.current
+    if (!el || !enabled) return
+
+    const root = el.closest<HTMLElement>('[data-slot="sidebar-content"]')
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) onVisible()
+      },
+      { root, rootMargin: "0px 0px 200px 0px" }
+    )
+
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [enabled, onVisible])
+
+  return <div ref={ref} aria-hidden className="h-px w-full" />
+}
+
+function TabPanel({ tab }: { tab: NavItem }) {
+  const [search, setSearch] = React.useState("")
+  const query = useDebouncedValue(search.trim(), 400)
+  const list = useInfiniteItems(tab, query)
+
+  return (
+    <>
+      <SidebarHeader className="gap-3.5 border-b p-4">
+        <div className="flex w-full items-center justify-between">
+          <div className="text-base font-medium text-foreground">{tab.title}</div>
+          <Label className="flex items-center gap-2 text-sm">
+            <span>Não lidos</span>
+            <Switch className="shadow-none" />
+          </Label>
+        </div>
+
+        {tab.searchPlaceholder && (
+          <SidebarInput
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={tab.searchPlaceholder}
+          />
+        )}
+      </SidebarHeader>
+
+      <SidebarContent>
+        <SidebarGroup className="p-0">
+          <SidebarGroupContent>
+            {list.items.map((entry) => (
+              <a
+                key={entry.id}
+                href={entry.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex w-full min-w-0 flex-col items-start gap-2 border-b p-4 text-sm leading-tight last-of-type:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+              >
+                <div className="flex w-full min-w-0 items-center gap-2">
+                  <span className="min-w-0 flex-1 truncate">{entry.title}</span>
+                  <span className="shrink-0 text-xs">{entry.date}</span>
+                </div>
+                <span className="w-full truncate font-medium">{entry.subtitle}</span>
+                {entry.description && (
+                  <span className="line-clamp-2 w-full text-xs">{entry.description}</span>
+                )}
+              </a>
+            ))}
+
+            {list.status === "loading" && (
+              <Spinner className="self-center" />
+            )}
+
+            {list.status === "error" && (
+              <div className="flex flex-col items-start gap-2 p-4 text-sm">
+                <p className="text-destructive">{list.error}</p>
+                <button
+                  type="button"
+                  onClick={list.retry}
+                  className="underline underline-offset-4"
+                >
+                  Tentar novamente
+                </button>
+              </div>
+            )}
+
+            {list.status === "idle" && list.items.length === 0 && (
+              <p className="p-4 text-sm text-muted-foreground">
+                {query ? `Nenhum resultado para "${query}".` : "Nada por aqui."}
+              </p>
+            )}
+
+            <LoadMoreTrigger
+              onVisible={list.loadMore}
+              enabled={list.status === "idle" && list.hasMore}
+            />
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+    </>
+  )
 }
 
 type AppSidebarProps = React.ComponentProps<typeof Sidebar> & {
@@ -165,20 +304,16 @@ type AppSidebarProps = React.ComponentProps<typeof Sidebar> & {
 }
 
 export function AppSidebar({ user, onLogout, ...props }: AppSidebarProps) {
-  // Note: I'm using state to show active item.
-  // IRL you should use the url/router.
-  const [activeItem, setActiveItem] = React.useState(data.navMain[0])
-  const [mails, setMails] = React.useState(data.mails)
+  const [activeId, setActiveId] = React.useState(navMain[0].id)
+  const activeItem = navMain.find((item) => item.id === activeId) ?? navMain[0]
   const { setOpen } = useSidebar()
+
   return (
     <Sidebar
       collapsible="icon"
       className="overflow-hidden *:data-[sidebar=sidebar]:flex-row"
       {...props}
     >
-      {/* This is the first sidebar */}
-      {/* We disable collapsible and adjust width to icon. */}
-      {/* This will make the sidebar appear as icons. */}
       <Sidebar
         collapsible="none"
         className="w-[calc(var(--sidebar-width-icon)+1px)]! border-r"
@@ -206,25 +341,15 @@ export function AppSidebar({ user, onLogout, ...props }: AppSidebarProps) {
           <SidebarGroup>
             <SidebarGroupContent className="px-1.5 md:px-0">
               <SidebarMenu>
-                {data.navMain.map((item) => (
-                  <SidebarMenuItem key={item.title}>
+                {navMain.map((item) => (
+                  <SidebarMenuItem key={item.id}>
                     <SidebarMenuButton
-                      tooltip={{
-                        children: item.title,
-                        hidden: false,
-                      }}
+                      tooltip={{ children: item.title, hidden: false }}
                       onClick={() => {
-                        setActiveItem(item)
-                        const mail = data.mails.sort(() => Math.random() - 0.5)
-                        setMails(
-                          mail.slice(
-                            0,
-                            Math.max(5, Math.floor(Math.random() * 10) + 1)
-                          )
-                        )
+                        setActiveId(item.id)
                         setOpen(true)
                       }}
-                      isActive={activeItem?.title === item.title}
+                      isActive={activeId === item.id}
                       className="px-2.5 md:px-2"
                     >
                       {item.icon}
@@ -237,47 +362,12 @@ export function AppSidebar({ user, onLogout, ...props }: AppSidebarProps) {
           </SidebarGroup>
         </SidebarContent>
         <SidebarFooter>
-          <NavUser user={data.user} onLogout={onLogout} />
+          <NavUser user={user} onLogout={onLogout} />
         </SidebarFooter>
       </Sidebar>
 
-      {/* This is the second sidebar */}
-      {/* We disable collapsible and let it fill remaining space */}
-      <Sidebar collapsible="none" className="hidden flex-1 md:flex">
-        <SidebarHeader className="gap-3.5 border-b p-4">
-          <div className="flex w-full items-center justify-between">
-            <div className="text-base font-medium text-foreground">
-              {activeItem?.title}
-            </div>
-            <Label className="flex items-center gap-2 text-sm">
-              <span>Unreads</span>
-              <Switch className="shadow-none" />
-            </Label>
-          </div>
-          <SidebarInput placeholder="Type to search..." />
-        </SidebarHeader>
-        <SidebarContent>
-          <SidebarGroup className="px-0">
-            <SidebarGroupContent>
-              {mails.map((mail) => (
-                <a
-                  href="#"
-                  key={mail.email}
-                  className="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-                >
-                  <div className="flex w-full items-center gap-2">
-                    <span>{mail.name}</span>{" "}
-                    <span className="ml-auto text-xs">{mail.date}</span>
-                  </div>
-                  <span className="font-medium">{mail.subject}</span>
-                  <span className="line-clamp-2 w-65 text-xs whitespace-break-spaces">
-                    {mail.teaser}
-                  </span>
-                </a>
-              ))}
-            </SidebarGroupContent>
-          </SidebarGroup>
-        </SidebarContent>
+      <Sidebar collapsible="none" className="hidden min-w-0 flex-1 md:flex">
+        <TabPanel key={activeItem.id} tab={activeItem} />
       </Sidebar>
     </Sidebar>
   )

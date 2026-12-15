@@ -20,7 +20,7 @@ export class SessionAuth extends SessionCookieProvider<AuthUser> {
   async validate(session: SessionRecord): Promise<AuthUser | null> {
     return this.repo.findOne({
       where: { id: session.userId },
-      select: { id: true, email: true, role: true },
+      select: { id: true, email: true, role: true, name: true, createdAt: true },
     });
   }
 }

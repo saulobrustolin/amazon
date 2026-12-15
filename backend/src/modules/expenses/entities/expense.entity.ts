@@ -27,7 +27,7 @@ export class Expense {
     })
     category: Category
 
-    @Column({ type: 'integer', name: 'valor_centavos' })
+    @Column({ type: 'decimal', name: 'valor_centavos' })
     value: number;
 
     @Column({ type: 'date', name: 'vencimento', nullable: true })
