@@ -139,7 +139,7 @@ const EDITABLE_FIELDS = [
   "submissionDate",
   "code",
   "client",
-  "urlOrder",
+  "order",
   "updatedCode",
   "supplier",
   "cost",
@@ -155,7 +155,7 @@ type OrderFormValues = {
   deliveredOn: string
   code: string
   client: string
-  urlOrder: string
+  order: string
   updatedCode: boolean
   supplier: string
   cost: string
@@ -214,7 +214,7 @@ function toFormValues(order: Order | null, mode: OrderDialogMode): OrderFormValu
       deliveredOn: "",
       code: "",
       client: "",
-      urlOrder: "",
+      order: "",
       updatedCode: false,
       supplier: "",
       cost: "",
@@ -229,7 +229,7 @@ function toFormValues(order: Order | null, mode: OrderDialogMode): OrderFormValu
     deliveredOn: toDateInputValue(order.deliveredOn),
     code: order.code,
     client: order.client,
-    urlOrder: order.urlOrder,
+    order: order.order,
     updatedCode: order.updatedCode,
     supplier: order.supplier,
     cost: centsToInput(order.cost),
@@ -259,7 +259,7 @@ const orderFormSchema = z.object({
   submissionDate: z.string().min(1, "Informe a data de envio."),
   code: z.string().trim(),
   client: z.string().trim().min(1, "Informe o cliente."),
-  urlOrder: z
+  order: z
     .string()
     .trim()
     .min(1, "Informe a URL da ordem")
@@ -595,7 +595,7 @@ function OrderForm({
             inputMode="url"
             placeholder="Digite a URL do pedido"
             autoComplete="off"
-            {...textProps("urlOrder")}
+            {...textProps("order")}
           />
           <Label className="flex w-fit items-center gap-2 font-normal">
             <Checkbox
