@@ -2,7 +2,7 @@ import z from "zod";
 
 export const order = z.object({
   id: z.number(),
-  name: z.string(),
+  product: z.number(),
   submissionDate: z.string(),
   deliveredOn: z.string().nullable(),
   code: z.string(),

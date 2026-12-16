@@ -26,4 +26,7 @@ export class DashboardDto {
 
     @IsNumber()
     netProfit: number;
+
+    @IsNumber()
+    payment: number;
 }

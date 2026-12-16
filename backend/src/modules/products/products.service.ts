@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Product } from './entities/product.entity.js';
-import { Repository } from 'typeorm';
+import { FindOptionsWhere, ILike, Repository } from 'typeorm';
 import { IProduct, toProduct } from './mappers/product.mapper.js';
 import { paginate, Paginated, PaginationQueryDto } from '../../utils/pagination.js';
 import { UpsertProductDto } from './dto/upsert-product.dto.js';
@@ -23,10 +23,17 @@ export class ProductsService {
     }
 
     async findAll(pagination: PaginationQueryDto): Promise<Paginated<Product>> {
+        const query = pagination.query?.trim();
+        const term = query ? `%${query.replace(/[\\%_]/g, '\\$&')}%` : undefined;
+
+        const where: FindOptionsWhere<Product>[] | undefined = term ? [{ name: ILike(term) }, ...(Number.isInteger(Number(query)) ? [{ id: Number(query) }] : [])] : undefined;
+
         const result = await this.repo.findAndCount({
+            where,
             skip: pagination.skip,
             take: pagination.limit,
             order: {
+                name: 'DESC',
                 id: 'ASC'
             }
         });

@@ -7,4 +7,5 @@ export interface DashboardResponse {
     margin: number;
     fixedExpenses: number;
     netProfit: number;
+    payment: number;
 }

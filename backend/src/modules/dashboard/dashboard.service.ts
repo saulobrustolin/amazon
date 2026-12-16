@@ -1,23 +1,23 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Order } from '../orders/entities/order.entity.js';
-import { MoreThanOrEqual, Repository } from 'typeorm';
+import { Repository } from 'typeorm';
 import { DashboardDto } from './dtos/dashboard.dto.js';
-import { Expense } from '../expenses/entities/expense.entity.js';
+import { Payment } from '../expenses/entities/payment.entity.js';
 
 @Injectable()
 export class DashboardService {
     constructor(
         @InjectRepository(Order)
         private readonly repo: Repository<Order>,
-        @InjectRepository(Expense)
-        private readonly expenseRepo: Repository<Expense>,
+        @InjectRepository(Payment)
+        private readonly expenseRepo: Repository<Payment>,
     ) { }
 
     async dashboard(): Promise<DashboardDto> {
         const from = daysAgo(30);
 
-        const [orders, expenses, orderNotUpdated] = await Promise.all([
+        const [orders, expenses, orderNotUpdated, payment] = await Promise.all([
             this.repo
                 .createQueryBuilder('o')
                 .select('COALESCE(SUM(o.preco_centavos * (1 - o.comissao_bps / 100)), 0)', 'invoicing')
@@ -32,6 +32,12 @@ export class DashboardService {
                 .getRawOne<{ total: string }>(),
 
             this.repo.countBy({ updatedCode: false }),
+
+            this.repo
+                .createQueryBuilder('f')
+                .select('COALESCE(SUM(f.price * (1 - f.comission / 100)), 0)', 'total')
+                .where('f.deliveredOn >= :from', { from })
+                .getRawOne<{ total: string }>(),
         ]);
 
         const invoicing = toNumber(orders?.invoicing);
@@ -49,6 +55,7 @@ export class DashboardService {
             orderNotUpdated,
             margin: percentage(grossProfit, invoicing),
             roi: percentage(netProfit, cost),
+            payment: toNumber(payment?.total)
         };
     }
 }

@@ -16,7 +16,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar"
-import { RiAddLine, RiCommandLine, RiInboxLine, RiNotificationLine } from "@remixicon/react"
+import { RiAddLine, RiCommandLine, RiInboxLine, RiNotificationLine, RiReceiptLine } from "@remixicon/react"
 import type { User } from "@/auth/ProtectedRoute"
 import { getOrders } from "@/features/orders/services/orders.service"
 import { formatDate, useDebouncedValue } from "@/lib/utils"
@@ -24,6 +24,9 @@ import { Spinner } from "./ui/spinner"
 import { getNotifications } from "@/features/notifications/services/notification.service"
 import { NotificationCard, type NotificationItem } from "@/features/notifications/components/notification.card"
 import { OrderCard, type OrderItem } from "@/features/orders/components/order.card"
+import { Link } from "react-router-dom"
+import { getPayments } from "@/features/expenses/services/payments.service"
+import { PaymentCard, type PaymentItem } from "@/features/expenses/components/payment.component"
 
 type BaseItem = { id: string }
 
@@ -56,10 +59,34 @@ type FetchResult<T> = {
 const PAGE_SIZE = 10
 
 const navMain: NavItem<any>[] = [
+  defineNavItem<NotificationItem>({
+    id: "notifications",
+    title: "Notificações",
+    url: "#",
+    icon: <RiNotificationLine />,
+    isActive: true,
+    searchPlaceholder: "Digite a notificação...",
+    fetchItems: async ({ page, signal }) => {
+      const response = await getNotifications({ page, limit: PAGE_SIZE }, signal);
+
+      return {
+        items: response.data.map((n) => ({
+          id: String(n.id),
+          title: n.title,
+          description: n.description,
+          createdAt: formatDate(n.createdAt),
+          read: n.read,
+          url: n.url,
+        })),
+        hasMore: response.meta.totalPages > page,
+      }
+    },
+    renderItem: (item) => <NotificationCard item={item} />,
+  }),
   defineNavItem<OrderItem>({
     id: "pedidos",
     title: "Pedidos",
-    url: "#",
+    url: "/orders",
     icon: <RiInboxLine />,
     isActive: true,
     searchPlaceholder: "Digite o pedido...",
@@ -81,29 +108,29 @@ const navMain: NavItem<any>[] = [
     },
     renderItem: (item) => <OrderCard item={item} />,
   }),
-  defineNavItem<NotificationItem>({
-    id: "notifications",
-    title: "Notificações",
-    url: "notifications",
-    icon: <RiNotificationLine />,
+  defineNavItem<PaymentItem>({
+    id: "pagamentos",
+    title: "Pagamentos",
+    url: "/payments",
+    icon: <RiReceiptLine />,
     isActive: true,
-    searchPlaceholder: "Digite a notificação...",
-    fetchItems: async ({ page, signal }) => {
-      const response = await getNotifications({ page, limit: PAGE_SIZE }, signal);
+    searchPlaceholder: "Digite o pagamento...",
+    fetchItems: async ({ page, query, signal }) => {
+      const response = await getPayments({ page, limit: PAGE_SIZE, query }, signal);
 
       return {
-        items: response.data.map((n) => ({
-          id: String(n.id),
-          title: n.title,
-          description: n.description,
-          createdAt: formatDate(n.createdAt),
-          read: n.read,
-          url: n.url,
+        items: response.data.map((o) => ({
+          id: String(o.id),
+          description: o.description,
+          type: o.type,
+          paid: o.paid,
+          value: o.value,
+          createdAt: formatDate(o.createdAt),
         })),
         hasMore: response.meta.totalPages > page,
       }
     },
-    renderItem: (item) => <NotificationCard item={item} />,
+    renderItem: (item) => <PaymentCard item={item} />,
   }),
 ]
 
@@ -289,7 +316,7 @@ type AppSidebarProps = React.ComponentProps<typeof Sidebar> & {
 export function AppSidebar({ user, onLogout, ...props }: AppSidebarProps) {
   const [activeId, setActiveId] = React.useState(navMain[0].id)
   const activeItem = navMain.find((item) => item.id === activeId) ?? navMain[0]
-  const { setOpen } = useSidebar()
+  const { setOpen, isMobile, setOpenMobile } = useSidebar()
 
   return (
     <Sidebar
@@ -307,14 +334,13 @@ export function AppSidebar({ user, onLogout, ...props }: AppSidebarProps) {
               <SidebarMenuButton
                 size="lg"
                 className="md:h-8 md:p-0"
-                render={<a href="#" />}
+                render={<a href="/" />}
               >
                 <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
                   <RiCommandLine className="size-4" />
                 </div>
                 <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-medium">Acme Inc</span>
-                  <span className="truncate text-xs">Enterprise</span>
+                  <span className="truncate font-medium">Amazon</span>
                 </div>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -328,7 +354,12 @@ export function AppSidebar({ user, onLogout, ...props }: AppSidebarProps) {
                   <SidebarMenuItem key={item.id}>
                     <SidebarMenuButton
                       tooltip={{ children: item.title, hidden: false }}
+                      render={isMobile ? <Link to={item.url} /> : undefined}
                       onClick={() => {
+                        if (isMobile) {
+                          setOpenMobile(false)
+                          return
+                        }
                         setActiveId(item.id)
                         setOpen(true)
                       }}

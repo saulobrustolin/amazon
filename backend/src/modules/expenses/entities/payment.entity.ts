@@ -1,4 +1,5 @@
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { numericTransformer } from "../../../utils/utils.js";
 
 export enum Recurrence {
     SINGLE = 'unico',
@@ -9,11 +10,17 @@ export enum Recurrence {
 }
 
 export enum Category {
-    FERRAMENTA = 'ferramenta'
+    FERRAMENTA = 'ferramenta',
+    ENTRADA = 'entrada'
 }
 
-@Entity('gastos')
-export class Expense {
+export enum Type {
+    ENTRADA = 'income',
+    SAIDA = 'expense'
+}
+
+@Entity('payments')
+export class Payment {
     @PrimaryGeneratedColumn()
     id: number;
 
@@ -25,9 +32,12 @@ export class Expense {
         name: 'categoria',
         enum: Category
     })
-    category: Category
+    category: Category;
 
-    @Column({ type: 'decimal', name: 'valor_centavos' })
+    @Column({ type: 'enum', name: 'type', enum: Type })
+    type: Type;
+
+    @Column({ type: 'decimal', name: 'valor_centavos', precision: 10, scale: 2, transformer: numericTransformer })
     value: number;
 
     @Column({ type: 'date', name: 'vencimento', nullable: true })

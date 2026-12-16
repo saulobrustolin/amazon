@@ -7,13 +7,8 @@ export class UpsertOrderDto {
     id: number;
 
     @IsOptional({ groups: ['update'] })
-    @IsString({ groups: ['create'] })
-    @MaxLength(255, { message: 'O nome deve ter no máximo 255 caracteres' })
-    @IsNotEmpty({
-        message: 'O nome é obrigatório',
-        groups: ['create']
-    })
-    name: string;
+    @IsNumber()
+    product: number;
 
     @IsDateString({}, { groups: ['create', 'update'] })
     @IsNotEmpty({

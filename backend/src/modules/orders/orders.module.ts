@@ -9,9 +9,10 @@ import { WebhookHttpModule } from '../http/webhook-http.module.js';
 import { TrackingOrderShopeeService } from './schedulers/tracking-order-shopee.scheduler.service.js';
 import { SpxHttpModule } from '../http/spx-http.module.js';
 import { Notification } from '../notifications/entities/notification.entity.js';
+import { Product } from '../products/entities/product.entity.js';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Order, Notification]), CainiaoHttpModule, WebhookHttpModule, SpxHttpModule],
+  imports: [TypeOrmModule.forFeature([Order, Notification, Product]), CainiaoHttpModule, WebhookHttpModule, SpxHttpModule],
   controllers: [OrdersController],
   providers: [OrdersService, CodeOrderService, TrackingOrderShopeeService],
   exports: [CodeOrderService, TrackingOrderShopeeService]

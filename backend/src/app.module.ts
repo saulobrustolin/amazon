@@ -5,7 +5,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { AuthenticationModule } from '@nestjs/authentication';
-import { ExpensesModule } from './modules/expenses/expenses.module.js';
+import { PaymentsModule } from './modules/expenses/payments.module.js';
 import { OrdersModule } from './modules/orders/orders.module.js';
 import { ProductsModule } from './modules/products/products.module.js';
 import { CodesModule } from './modules/codes/codes.module.js';
@@ -50,7 +50,7 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
     ScheduleModule.forRoot(),
     UsersModule,
     AuthModule,
-    ExpensesModule,
+    PaymentsModule,
     OrdersModule,
     ProductsModule,
     CodesModule,

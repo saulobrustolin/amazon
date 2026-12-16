@@ -1,6 +1,6 @@
-import { Category, Expense, Recurrence } from "../entities/expense.entity.js";
+import { Category, Payment, Recurrence } from "../entities/payment.entity.js";
 
-export interface IExpense {
+export interface IPayment {
     id: number;
     description: string;
     category: Category;
@@ -12,7 +12,7 @@ export interface IExpense {
     createdAt: Date;
 }
 
-export function toExpense(e: Expense): IExpense {
+export function toPayment(e: Payment): IPayment {
     return {
         id: e.id,
         description: e.description,

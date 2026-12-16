@@ -3,10 +3,10 @@ import { DashboardService } from './dashboard.service.js';
 import { DashboardController } from './dashboard.controller.js';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Order } from '../orders/entities/order.entity.js';
-import { Expense } from '../expenses/entities/expense.entity.js';
+import { Payment } from '../expenses/entities/payment.entity.js';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Order, Expense])],
+  imports: [TypeOrmModule.forFeature([Order, Payment])],
   controllers: [DashboardController],
   providers: [DashboardService],
 })

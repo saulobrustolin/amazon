@@ -8,6 +8,7 @@ export interface IOrder {
     price: number;
     comission: number;
     supplier: string;
+    product: number;
     code: string;
     updatedCode: boolean;
     client: string;
@@ -22,6 +23,7 @@ export function toOrder(o: Order): IOrder {
         submissionDate: o.submissionDate,
         name: o.product.name,
         cost: o.cost,
+        product: o.product.id,
         price: o.price,
         supplier: o.supplier,
         code: o.code,

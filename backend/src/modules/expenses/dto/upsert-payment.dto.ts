@@ -1,7 +1,7 @@
 import { IsBoolean, IsDateString, IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString, Min } from "class-validator";
-import { Category, Recurrence } from "../entities/expense.entity.js";
+import { Category, Recurrence } from "../entities/payment.entity.js";
 
-export class UpsertExpenseDto {
+export class UpsertPaymentDto {
 
     @IsOptional({ groups: ['update'] })
     @IsNumber({}, { groups: ['update'] })

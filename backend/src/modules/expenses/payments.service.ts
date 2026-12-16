@@ -1,20 +1,20 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { Repository } from 'typeorm';
-import { Expense } from './entities/expense.entity.js';
-import { UpsertExpenseDto } from './dto/upsert-expense.dto.js';
+import { FindOptionsWhere, ILike, Repository } from 'typeorm';
+import { Payment } from './entities/payment.entity.js';
+import { UpsertPaymentDto } from './dto/upsert-payment.dto.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import { paginate, Paginated, PaginationQueryDto } from '../../utils/pagination.js';
-import { IExpense, toExpense } from './mappers/expense.mapper.js';
+import { IPayment, toPayment } from './mappers/payment.mapper.js';
 import { validate } from 'class-validator';
 
 @Injectable()
-export class ExpensesService {
+export class PaymentsService {
     constructor(
-        @InjectRepository(Expense)
-        private readonly repo: Repository<Expense>
+        @InjectRepository(Payment)
+        private readonly repo: Repository<Payment>
     ) { }
 
-    async upsert(dto: UpsertExpenseDto): Promise<IExpense> {
+    async upsert(dto: UpsertPaymentDto): Promise<IPayment> {
         const data = {
             description: dto.description,
             category: dto.category,
@@ -36,7 +36,7 @@ export class ExpensesService {
                 throw new BadRequestException(errors);
             }
 
-            return toExpense(await this.repo.save(existing));
+            return toPayment(await this.repo.save(existing));
         }
 
         const errors = await validate(dto, { groups: ['create'] });
@@ -48,22 +48,30 @@ export class ExpensesService {
             this.repo.create(data),
         );
 
-        return toExpense(saved);
+        return toPayment(saved);
     }
 
-    async find(id: number): Promise<Expense> {
+    async find(id: number): Promise<Payment> {
         const found = await this.repo.findOneBy({ id });
         if (!found) throw new NotFoundException('Gasto não encontrado');
 
         return found;
     }
 
-    async findAll(pagination: PaginationQueryDto): Promise<Paginated<Expense>> {
+    async findAll(pagination: PaginationQueryDto): Promise<Paginated<Payment>> {
+        const query = pagination.query?.trim();
+        const term = query ? `%${query.replace(/[\\%_]/g, '\\$&')}%` : undefined;
+
+        const where: FindOptionsWhere<Payment>[] | undefined = term ? [{ description: ILike(term) }, ...(Number.isInteger(Number(query)) ? [{ id: Number(query) }] : [])] : undefined;
+
         const result = await this.repo.findAndCount({
+            where,
             skip: pagination.skip,
             take: pagination.limit,
             order: {
-                id: 'ASC'
+                createdAt: 'DESC',
+                description: 'DESC',
+                id: 'DESC'
             },
         });
 

@@ -7,6 +7,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./lib/query-client";
 import { Products } from "./pages/products/products";
 import { Orders } from "./pages/orders/orders";
+import { Toaster } from "@/components/ui/toast";
 
 export function App() {
   return (
@@ -32,6 +33,7 @@ export function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
+      <Toaster />
     </QueryClientProvider>
   )
 }

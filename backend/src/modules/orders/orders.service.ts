@@ -6,12 +6,16 @@ import { paginate, Paginated, PaginationQueryDto } from '../../utils/pagination.
 import { UpsertOrderDto } from './dto/upsert-order.entity.js';
 import { IOrder, toOrder } from './mappers/order.mapper.js';
 import { validate } from 'class-validator';
+import { Product } from '../products/entities/product.entity.js';
 
 @Injectable()
 export class OrdersService {
     constructor(
         @InjectRepository(Order)
-        private readonly repo: Repository<Order>
+        private readonly repo: Repository<Order>,
+
+        @InjectRepository(Product)
+        private readonly productRepo: Repository<Product>,
     ) { }
 
     async find(id: number) {
@@ -43,17 +47,20 @@ export class OrdersService {
     }
 
     async upsert(dto: UpsertOrderDto): Promise<IOrder> {
+        const product = await this.productRepo.findOneBy({ id: dto.product });
+        if (!product) throw new BadRequestException("O endereço do produto é inválido");
+
         const data = {
-            name: dto.name,
             submissionDate: dto.submissionDate,
             cost: dto.cost,
             price: dto.price,
-            comission: dto.comission,
+            comission: dto.comission ? dto.comission * 100 : undefined,
             supplier: dto.supplier,
             code: dto.code,
             updatedCode: dto.updatedCode,
             client: dto.client,
-            order: dto.order
+            order: dto.order,
+            product
         }
 
         if (dto.id) {
