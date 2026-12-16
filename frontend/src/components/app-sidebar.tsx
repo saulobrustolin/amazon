@@ -25,8 +25,8 @@ import { getNotifications } from "@/features/notifications/services/notification
 import { NotificationCard, type NotificationItem } from "@/features/notifications/components/notification.card"
 import { OrderCard, type OrderItem } from "@/features/orders/components/order.card"
 import { Link } from "react-router-dom"
-import { getPayments } from "@/features/expenses/services/payments.service"
-import { PaymentCard, type PaymentItem } from "@/features/expenses/components/payment.component"
+import { getPayments } from "@/features/payments/services/payments.service"
+import { PaymentCard, type PaymentItem } from "@/features/payments/components/payment.component"
 
 type BaseItem = { id: string }
 

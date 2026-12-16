@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Order } from '../orders/entities/order.entity.js';
 import { Repository } from 'typeorm';
 import { DashboardDto } from './dtos/dashboard.dto.js';
-import { Payment } from '../expenses/entities/payment.entity.js';
+import { Payment } from '../payments/entities/payment.entity.js';
 
 @Injectable()
 export class DashboardService {
