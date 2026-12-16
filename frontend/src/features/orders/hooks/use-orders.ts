@@ -5,7 +5,7 @@ export function useOrders(pagination: { pageIndex: number, pageSize: number }) {
     return useQuery({
         queryKey: ['orders', pagination.pageIndex, pagination.pageSize],
         queryFn: () => getOrders({
-            page: pagination.pageIndex + 1,
+            page: pagination.pageIndex,
             limit: pagination.pageSize
         }),
         placeholderData: keepPreviousData,

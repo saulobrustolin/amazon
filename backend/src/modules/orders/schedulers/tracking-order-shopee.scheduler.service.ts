@@ -94,7 +94,7 @@ export class TrackingOrderShopeeService {
                 }
             })
                 .catch(error => {
-                    this.logger.error('[TRACKING ORDER SHOPEE CRON]Erro ao enviar webhook', error);
+                    this.logger.error('[TRACKING ORDER SHOPEE CRON] Erro ao enviar webhook', error);
                 });
         }
 
@@ -125,5 +125,7 @@ export class TrackingOrderShopeeService {
                 ]);
             })
         );
+
+        this.logger.debug(`[TRACKING ORDER SHOPEE CRON] Foram entregues ${deliveredOrders.length} pedidos da shopee`);
     }
 }

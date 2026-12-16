@@ -3,7 +3,6 @@
 import * as React from "react"
 
 import { NavUser } from "@/components/nav-user"
-import { Label } from "@/components/ui/label"
 import {
   Sidebar,
   SidebarContent,
@@ -17,16 +16,14 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar"
-import { Switch } from "@/components/ui/switch"
-import { RiCommandLine, RiInboxLine, RiNotificationLine } from "@remixicon/react"
+import { RiAddLine, RiCommandLine, RiInboxLine, RiNotificationLine } from "@remixicon/react"
 import type { User } from "@/auth/ProtectedRoute"
 import { getOrders } from "@/features/orders/services/orders.service"
-import { cn, formatDate, useDebouncedValue } from "@/lib/utils"
+import { formatDate, useDebouncedValue } from "@/lib/utils"
 import { Spinner } from "./ui/spinner"
-import { Badge } from "./ui/badge"
 import { getNotifications } from "@/features/notifications/services/notification.service"
-import { Clipboard, ClipboardIndicator, ClipboardInput, ClipboardTrigger } from "./ui/clipboard"
-import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "./ui/input-group"
+import { NotificationCard, type NotificationItem } from "@/features/notifications/components/notification.card"
+import { OrderCard, type OrderItem } from "@/features/orders/components/order.card"
 
 type BaseItem = { id: string }
 
@@ -56,78 +53,6 @@ type FetchResult<T> = {
   hasMore: boolean
 }
 
-type OrderItem = {
-  id: string
-  title: string
-  date: string
-  code: string
-  status: "delivered" | "delivering"
-  deliveredOn?: string
-  url: string
-  roi: number
-  margin: number
-}
-
-type NotificationItem = {
-  id: string
-  title: string
-  description: string
-  createdAt: string
-  read: boolean
-  url: string
-}
-
-const itemClass =
-  "flex w-full min-w-0 flex-col items-start gap-2 border-b p-4 text-sm leading-tight last-of-type:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-
-function OrderCard({ item }: { item: OrderItem }) {
-  return (
-    <a href={item.url} target="_blank" rel="noopener noreferrer" className={itemClass}>
-      <div className="flex w-full min-w-0 items-center gap-2">
-        <span className="min-w-0 flex-1 truncate font-medium">{item.title}</span>
-        <span className="shrink-0 text-xs">{item.date}</span>
-      </div>
-      <Clipboard value={item.code}>
-        <InputGroup>
-          <ClipboardInput aria-label="Link" asChild>
-            <InputGroupInput />
-          </ClipboardInput>
-          <InputGroupAddon align="inline-end">
-            <ClipboardTrigger asChild>
-              <InputGroupButton size="icon-xs">
-                <ClipboardIndicator />
-              </InputGroupButton>
-            </ClipboardTrigger>
-          </InputGroupAddon>
-        </InputGroup>
-      </Clipboard>
-      <div className="flex w-full min-w-0 items-center gap-2">
-        <span className={cn("min-w-0 flex-1 truncate font-medium text-xs", item.margin >= 25 ? "text-green-400" : "text-destructive")}>Margem: {item.margin.toFixed(2).replace('.', ',')}%</span>
-        <span className="shrink-0 text-xs">ROI: {item.roi.toFixed(2).replace('.', ',')}%</span>
-      </div>
-      <div className="flex w-full min-w-0 items-center justify-between gap-2">
-        <Badge className="text-xs" variant={item.status === "delivered" ? "success" : "pending"}>
-          {item.status === "delivered" ? "Entregue" : "Enviado"}
-        </Badge>
-        <span className="shrink-0 text-xs">{item.deliveredOn ?? "-"}</span>
-      </div>
-    </a>
-  )
-}
-
-function NotificationCard({ item }: { item: NotificationItem }) {
-  return (
-    <a href={item.url} className={itemClass}>
-      <div className="flex w-full min-w-0 items-center gap-2">
-        {!item.read && <span className="size-2 shrink-0 rounded-full bg-primary" />}
-        <span className="min-w-0 flex-1 truncate font-medium">{item.title}</span>
-        <span className="shrink-0 text-xs text-muted-foreground">{formatDate(item.createdAt)}</span>
-      </div>
-      <p className="line-clamp-2 text-muted-foreground">{item.description}</p>
-    </a>
-  )
-}
-
 const PAGE_SIZE = 10
 
 const navMain: NavItem<any>[] = [
@@ -142,21 +67,15 @@ const navMain: NavItem<any>[] = [
       const response = await getOrders({ page, limit: PAGE_SIZE, query }, signal);
 
       return {
-        items: response.data.map((o) => {
-          const profit = (1 - o.comission) * o.price - o.cost;
-
-          return {
-            id: String(o.id),
-            title: o.name,
-            date: formatDate(o.submissionDate),
-            code: o.code,
-            margin: (profit / o.price) * 100,
-            roi: (((1 - o.comission) * o.price - o.cost) / o.cost) * 100,
-            status: o.deliveredOn ? "delivered" : "delivering",
-            deliveredOn: o.deliveredOn ? formatDate(o.deliveredOn) : undefined,
-            url: `https://sellercentral.amazon.com.br/orders-v3/order/${o.order}`,
-          }
-        }),
+        items: response.data.map((o) => ({
+          id: String(o.id),
+          title: o.name,
+          date: formatDate(o.submissionDate),
+          code: o.code,
+          status: o.deliveredOn ? "delivered" : "delivering",
+          deliveredOn: o.deliveredOn ?? undefined,
+          url: `https://sellercentral.amazon.com.br/orders-v3/order/${o.order}`,
+        })),
         hasMore: response.meta.totalPages > page,
       }
     },
@@ -305,10 +224,10 @@ function TabPanel({ tab }: { tab: NavItem }) {
       <SidebarHeader className="gap-3.5 border-b p-4">
         <div className="flex w-full items-center justify-between">
           <div className="text-base font-medium text-foreground">{tab.title}</div>
-          <Label className="flex items-center gap-2 text-sm">
-            <span>Não lidos</span>
-            <Switch className="shadow-none" />
-          </Label>
+          <a href="/orders" className="group/button inline-flex shrink-0 items-center justify-center border border-transparent bg-clip-padding font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-1 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 bg-primary text-primary-foreground hover:bg-primary/80 h-6 gap-1 rounded-none px-2 text-xs has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3">
+            <RiAddLine />
+            Ver todos
+          </a>
         </div>
 
         {tab.searchPlaceholder && (

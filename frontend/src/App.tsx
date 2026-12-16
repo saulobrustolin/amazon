@@ -5,6 +5,8 @@ import { AppLayout } from "./layouts/AppLayout";
 import Dashboard from "./pages/dashboard";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./lib/query-client";
+import { Products } from "./pages/products/products";
+import { Orders } from "./pages/orders/orders";
 
 export function App() {
   return (
@@ -17,11 +19,13 @@ export function App() {
             <Route element={<AppLayout />}>
               <Route index element={<Dashboard />} />
 
-              {/* <Route path="settings">
-                <Route index element={<Navigate to="profile" replace />} />
-                <Route path="profile" element={<ProfileSettingsPage />} />
-                <Route path="security" element={<SecuritySettingsPage />} />
-              </Route> */}
+              <Route path="products">
+                <Route index element={<Products />} />
+              </Route>
+
+              <Route path="orders">
+                <Route index element={<Orders />} />
+              </Route>
             </Route>
           </Route>
 

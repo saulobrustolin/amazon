@@ -16,7 +16,7 @@ const badgeVariants = cva(
         success: 
           "bg-green-400/10 text-green-400 focus-visible:ring-green/20 dark:bg-green-400/20 dark:focus-visible:ring-green-400/40 [a]:hover:bg-green-400/20",
         pending: 
-          "bg-yellow-400/10 text-yellow-400 focus-visible:ring-yellow/20 dark:bg-yellow-400/20 dark:focus-visible:ring-yellow-400/40 [a]:hover:bg-yellow-400/20",
+          "bg-yellow-400/10 text-yellow-600 focus-visible:ring-yellow/20 dark:bg-yellow-400/20 dark:focus-visible:ring-yellow-400/40 [a]:hover:bg-yellow-400/20",
         outline:
           "border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground",
         ghost:
