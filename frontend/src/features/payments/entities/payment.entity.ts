@@ -2,10 +2,10 @@ import z from "zod";
 
 export const payment = z.object({
     description: z.string(),
-    category: z.enum(['ferramenta']),
+    category: z.enum(['ferramenta', 'entrada']),
     value: z.number(),
-    maturity: z.string(),
-    recurrency: z.enum(['unico', 'anual', 'diario', 'semanal']),
+    maturity: z.string().nullable(),
+    recurrence: z.enum(['unico', 'anual', 'diario', 'semanal']),
     paid: z.boolean(),
     obs: z.string().nullable(),
 });

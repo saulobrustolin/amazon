@@ -1,9 +1,9 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { getPayments } from '../services/payments.service';
 
-export function useExpenses(pagination: { pageIndex: number, pageSize: number, query?: string }) {
+export function usePayments(pagination: { pageIndex: number, pageSize: number, query?: string }) {
     return useQuery({
-        queryKey: ['expenses', pagination.pageIndex, pagination.pageSize, pagination.query],
+        queryKey: ['payments', pagination.pageIndex, pagination.pageSize, pagination.query],
         queryFn: () => getPayments({
             page: pagination.pageIndex,
             limit: pagination.pageSize,

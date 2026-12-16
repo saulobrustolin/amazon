@@ -13,8 +13,8 @@ export interface IPayment {
     description: string;
     category: 'ferramenta' | 'entrada';
     value: number;
-    maturity: string;
-    recurrency: 'unico' | 'anual' | 'diario' | 'semanal';
+    maturity?: string;
+    recurrence: 'unico' | 'anual' | 'diario' | 'semanal';
     paid: boolean;
     type: 'expense' | 'income';
     obs: string;

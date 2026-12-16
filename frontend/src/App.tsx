@@ -8,6 +8,7 @@ import { queryClient } from "./lib/query-client";
 import { Products } from "./pages/products/products";
 import { Orders } from "./pages/orders/orders";
 import { Toaster } from "@/components/ui/toast";
+import { Payments } from "./pages/payments/payments";
 
 export function App() {
   return (
@@ -26,6 +27,10 @@ export function App() {
 
               <Route path="orders">
                 <Route index element={<Orders />} />
+              </Route>
+
+              <Route path="payments">
+                <Route index element={<Payments />} />
               </Route>
             </Route>
           </Route>

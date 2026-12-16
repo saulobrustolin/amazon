@@ -1,3 +1,4 @@
+import { Spinner } from '@/components/ui/spinner';
 import { api } from '@/lib/api';
 import { useEffect, useState } from 'react';
 import { Navigate, Outlet, useLocation, useOutletContext } from 'react-router-dom';
@@ -24,7 +25,7 @@ export function ProtectedRoute() {
     return () => window.removeEventListener('auth:logout', onLogout);
   }, []);
 
-  if (status === 'checking') return <div className="page-loader">Carregando...</div>;
+  if (status === 'checking') return <Spinner />;
   if (status === 'denied') return <Navigate to="/login" replace state={{ from: location }} />;
 
   return <Outlet context={user} />;

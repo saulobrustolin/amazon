@@ -77,4 +77,8 @@ export class PaymentsService {
 
         return paginate(result, pagination)
     }
+
+    async delete(id: number): Promise<void> {
+        await this.repo.delete({ id });
+    }
 }

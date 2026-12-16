@@ -8,7 +8,7 @@ export type OrderItem = {
   id: string
   title: string
   date: string
-  code: string
+  order: string
   status: "delivered" | "delivering"
   deliveredOn?: string
   url: string
@@ -18,9 +18,10 @@ export function OrderCard({ item }: { item: OrderItem }) {
   return (
     <a href={item.url} target="_blank" rel="noopener noreferrer" className={itemClass}>
       <div className="flex w-full min-w-0 items-center gap-2">
-        <span className="min-w-0 flex-1 truncate font-medium">{item.title}</span>
+        <span className="min-w-0 flex-1 truncate font-medium font-mono">{item.order}</span>
         <span className="shrink-0 text-xs">{item.date}</span>
       </div>
+      <span className="truncate max-w-full">{item.title}</span>
       <div className="flex w-full min-w-0 items-center justify-between gap-2">
         <Badge className="text-xs" variant={item.status === "delivered" ? "success" : "pending"}>
           {item.status === "delivered" ? "Entregue" : "Enviado"}
