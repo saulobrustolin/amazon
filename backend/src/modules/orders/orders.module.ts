@@ -6,11 +6,14 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { Order } from './entities/order.entity.js';
 import { CainiaoHttpModule } from '../http/cainiao-http.module.js';
 import { WebhookHttpModule } from '../http/webhook-http.module.js';
+import { TrackingOrderShopeeService } from './schedulers/tracking-order-shopee.scheduler.service.js';
+import { SpxHttpModule } from '../http/spx-http.module.js';
+import { Notification } from '../notifications/entities/notification.entity.js';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Order]), CainiaoHttpModule, WebhookHttpModule],
+  imports: [TypeOrmModule.forFeature([Order, Notification]), CainiaoHttpModule, WebhookHttpModule, SpxHttpModule],
   controllers: [OrdersController],
-  providers: [OrdersService, CodeOrderService],
-  exports: [CodeOrderService]
+  providers: [OrdersService, CodeOrderService, TrackingOrderShopeeService],
+  exports: [CodeOrderService, TrackingOrderShopeeService]
 })
 export class OrdersModule {}

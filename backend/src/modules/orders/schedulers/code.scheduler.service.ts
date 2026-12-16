@@ -31,7 +31,7 @@ export class CodeOrderService {
         timeZone: 'America/Sao_Paulo',
         waitForCompletion: true,
     })
-    async handleUpdateOrderCron() {
+    async handleUpdateOrderCron(): Promise<void> {
         const orders = (await this.ordersRepository.find({
             where: {
                 updatedCode: true,
@@ -86,7 +86,7 @@ export class CodeOrderService {
                 }
             })
                 .catch(error => {
-                    this.logger.error('Erro ao enviar webhook', error);
+                    this.logger.error('[ORDER CRON CODE] Erro ao enviar webhook', error);
                 });
         }
     }

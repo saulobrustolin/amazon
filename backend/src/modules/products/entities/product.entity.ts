@@ -1,5 +1,6 @@
 import { Column, CreateDateColumn, Entity, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 import { Order } from "../../orders/entities/order.entity.js";
+import { numericTransformer } from "../../../utils/utils.js";
 
 export enum Supplier {
     SHOPEE = 'shopee',
@@ -27,13 +28,13 @@ export class Product {
     @Column({ type: 'enum', enum: Supplier, name:'fornecedor' })
     supplier: Supplier;
 
-    @Column({ type: 'decimal', name: 'custo_centavos' })
+    @Column({ type: 'decimal', name: 'custo_centavos', precision: 10, scale: 2, transformer: numericTransformer })
     cost: number;
 
-    @Column({ type: 'decimal', name: 'preco_centavos' })
+    @Column({ type: 'decimal', name: 'preco_centavos', precision: 10, scale: 2, transformer: numericTransformer })
     price: number;
 
-    @Column({ type: 'decimal', name: 'comissao_bps' })
+    @Column({ type: 'decimal', name: 'comissao_bps', precision: 10, scale: 2, transformer: numericTransformer })
     comission: number;
 
     @Column({ type: 'bool', name: 'ativo', default: true })

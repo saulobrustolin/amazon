@@ -18,29 +18,31 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { Switch } from "@/components/ui/switch"
-import { RiInboxLine, RiCommandLine, RiNotificationLine } from "@remixicon/react"
+import { RiCommandLine, RiInboxLine, RiNotificationLine } from "@remixicon/react"
 import type { User } from "@/auth/ProtectedRoute"
 import { getOrders } from "@/features/orders/services/orders.service"
-import { formatDate, useDebouncedValue } from "@/lib/utils"
+import { cn, formatDate, useDebouncedValue } from "@/lib/utils"
 import { Spinner } from "./ui/spinner"
+import { Badge } from "./ui/badge"
+import { getNotifications } from "@/features/notifications/services/notification.service"
+import { Clipboard, ClipboardIndicator, ClipboardInput, ClipboardTrigger } from "./ui/clipboard"
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "./ui/input-group"
 
-type ListItem = {
-  id: string
-  title: string
-  subtitle: string
-  date: string
-  description: string
-  url: string
-}
+type BaseItem = { id: string }
 
-type NavItem = {
+type NavItem<T extends BaseItem = BaseItem> = {
   id: string
   title: string
   icon: React.ReactNode
   url: string
   searchPlaceholder?: string
-  isActive: true
-  fetchItems: (params: FetchParams) => Promise<FetchResult>
+  isActive: boolean
+  fetchItems: (params: FetchParams) => Promise<FetchResult<T>>
+  renderItem: (item: T) => React.ReactNode
+}
+
+function defineNavItem<T extends BaseItem>(item: NavItem<T>): NavItem<any> {
+  return item
 }
 
 type FetchParams = {
@@ -49,86 +51,163 @@ type FetchParams = {
   signal: AbortSignal
 }
 
-type FetchResult = {
-  items: ListItem[]
+type FetchResult<T> = {
+  items: T[]
   hasMore: boolean
+}
+
+type OrderItem = {
+  id: string
+  title: string
+  date: string
+  code: string
+  status: "delivered" | "delivering"
+  deliveredOn?: string
+  url: string
+  roi: number
+  margin: number
+}
+
+type NotificationItem = {
+  id: string
+  title: string
+  description: string
+  createdAt: string
+  read: boolean
+  url: string
+}
+
+const itemClass =
+  "flex w-full min-w-0 flex-col items-start gap-2 border-b p-4 text-sm leading-tight last-of-type:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+
+function OrderCard({ item }: { item: OrderItem }) {
+  return (
+    <a href={item.url} target="_blank" rel="noopener noreferrer" className={itemClass}>
+      <div className="flex w-full min-w-0 items-center gap-2">
+        <span className="min-w-0 flex-1 truncate font-medium">{item.title}</span>
+        <span className="shrink-0 text-xs">{item.date}</span>
+      </div>
+      <Clipboard value={item.code}>
+        <InputGroup>
+          <ClipboardInput aria-label="Link" asChild>
+            <InputGroupInput />
+          </ClipboardInput>
+          <InputGroupAddon align="inline-end">
+            <ClipboardTrigger asChild>
+              <InputGroupButton size="icon-xs">
+                <ClipboardIndicator />
+              </InputGroupButton>
+            </ClipboardTrigger>
+          </InputGroupAddon>
+        </InputGroup>
+      </Clipboard>
+      <div className="flex w-full min-w-0 items-center gap-2">
+        <span className={cn("min-w-0 flex-1 truncate font-medium text-xs", item.margin >= 25 ? "text-green-400" : "text-destructive")}>Margem: {item.margin.toFixed(2).replace('.', ',')}%</span>
+        <span className="shrink-0 text-xs">ROI: {item.roi.toFixed(2).replace('.', ',')}%</span>
+      </div>
+      <div className="flex w-full min-w-0 items-center justify-between gap-2">
+        <Badge className="text-xs" variant={item.status === "delivered" ? "success" : "pending"}>
+          {item.status === "delivered" ? "Entregue" : "Enviado"}
+        </Badge>
+        <span className="shrink-0 text-xs">{item.deliveredOn ?? "-"}</span>
+      </div>
+    </a>
+  )
+}
+
+function NotificationCard({ item }: { item: NotificationItem }) {
+  return (
+    <a href={item.url} className={itemClass}>
+      <div className="flex w-full min-w-0 items-center gap-2">
+        {!item.read && <span className="size-2 shrink-0 rounded-full bg-primary" />}
+        <span className="min-w-0 flex-1 truncate font-medium">{item.title}</span>
+        <span className="shrink-0 text-xs text-muted-foreground">{formatDate(item.createdAt)}</span>
+      </div>
+      <p className="line-clamp-2 text-muted-foreground">{item.description}</p>
+    </a>
+  )
 }
 
 const PAGE_SIZE = 10
 
-const navMain: NavItem[] = [
-  {
-    id: "notificacoes",
-    title: "Notificações",
-    url: "#",
-    icon: (
-      <RiNotificationLine
-      />
-    ),
-    isActive: true,
-    searchPlaceholder: "Digite o pedido...",
-    fetchItems: async ({ page, query, signal }): Promise<FetchResult> => {
-      const response = await getOrders({ page, limit: PAGE_SIZE, query }, signal);
-
-      return {
-        items: response.data.map((o) => ({
-          id: String(o.id),
-          title: o.name,
-          subtitle: o.order,
-          date: formatDate(o.submissionDate),
-          description: "",
-          url: `https://sellercentral.amazon.com.br/orders-v3/order/${o.order}`,
-        })),
-        hasMore: response.meta.totalPages > page,
-      }
-    }
-  },
-  {
+const navMain: NavItem<any>[] = [
+  defineNavItem<OrderItem>({
     id: "pedidos",
     title: "Pedidos",
     url: "#",
-    icon: (
-      <RiInboxLine
-      />
-    ),
+    icon: <RiInboxLine />,
     isActive: true,
     searchPlaceholder: "Digite o pedido...",
-    fetchItems: async ({ page, query, signal }): Promise<FetchResult> => {
+    fetchItems: async ({ page, query, signal }) => {
       const response = await getOrders({ page, limit: PAGE_SIZE, query }, signal);
 
       return {
-        items: response.data.map((o) => ({
-          id: String(o.id),
-          title: o.name,
-          subtitle: o.order,
-          date: formatDate(o.submissionDate),
-          description: "",
-          url: `https://sellercentral.amazon.com.br/orders-v3/order/${o.order}`,
+        items: response.data.map((o) => {
+          const profit = (1 - o.comission) * o.price - o.cost;
+
+          return {
+            id: String(o.id),
+            title: o.name,
+            date: formatDate(o.submissionDate),
+            code: o.code,
+            margin: (profit / o.price) * 100,
+            roi: (((1 - o.comission) * o.price - o.cost) / o.cost) * 100,
+            status: o.deliveredOn ? "delivered" : "delivering",
+            deliveredOn: o.deliveredOn ? formatDate(o.deliveredOn) : undefined,
+            url: `https://sellercentral.amazon.com.br/orders-v3/order/${o.order}`,
+          }
+        }),
+        hasMore: response.meta.totalPages > page,
+      }
+    },
+    renderItem: (item) => <OrderCard item={item} />,
+  }),
+  defineNavItem<NotificationItem>({
+    id: "notifications",
+    title: "Notificações",
+    url: "notifications",
+    icon: <RiNotificationLine />,
+    isActive: true,
+    searchPlaceholder: "Digite a notificação...",
+    fetchItems: async ({ page, signal }) => {
+      const response = await getNotifications({ page, limit: PAGE_SIZE }, signal);
+
+      return {
+        items: response.data.map((n) => ({
+          id: String(n.id),
+          title: n.title,
+          description: n.description,
+          createdAt: formatDate(n.createdAt),
+          read: n.read,
+          url: n.url,
         })),
         hasMore: response.meta.totalPages > page,
       }
-    }
-  }
+    },
+    renderItem: (item) => <NotificationCard item={item} />,
+  }),
 ]
 
-type ListState = {
-  items: ListItem[];
-  page: number;
-  hasMore: boolean;
-  status: "loading" | "idle" | "error";
-  error: string | null;
+type ListState<T> = {
+  items: T[]
+  page: number
+  hasMore: boolean
+  status: "loading" | "idle" | "error"
+  error: string | null
 }
 
-const initialListState: ListState = {
-  items: [],
-  page: 0,
-  hasMore: true,
-  status: "loading",
-  error: null,
+function createInitialListState<T>(): ListState<T> {
+  return {
+    items: [],
+    page: 0,
+    hasMore: true,
+    status: "loading",
+    error: null,
+  }
 }
 
-function useInfiniteItems(tab: NavItem, query: string) {
-  const [state, setState] = React.useState<ListState>(initialListState)
+function useInfiniteItems<T extends BaseItem>(tab: NavItem<T>, query: string) {
+  const [state, setState] = React.useState<ListState<T>>(createInitialListState<T>)
   const controllerRef = React.useRef<AbortController | null>(null)
 
   const load = React.useCallback(
@@ -169,7 +248,7 @@ function useInfiniteItems(tab: NavItem, query: string) {
   )
 
   React.useEffect(() => {
-    setState(initialListState)
+    setState(createInitialListState<T>())
     void load(1)
     return () => controllerRef.current?.abort()
   }, [load])
@@ -246,22 +325,7 @@ function TabPanel({ tab }: { tab: NavItem }) {
         <SidebarGroup className="p-0">
           <SidebarGroupContent>
             {list.items.map((entry) => (
-              <a
-                key={entry.id}
-                href={entry.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex w-full min-w-0 flex-col items-start gap-2 border-b p-4 text-sm leading-tight last-of-type:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-              >
-                <div className="flex w-full min-w-0 items-center gap-2">
-                  <span className="min-w-0 flex-1 truncate">{entry.title}</span>
-                  <span className="shrink-0 text-xs">{entry.date}</span>
-                </div>
-                <span className="w-full truncate font-medium">{entry.subtitle}</span>
-                {entry.description && (
-                  <span className="line-clamp-2 w-full text-xs">{entry.description}</span>
-                )}
-              </a>
+              <React.Fragment key={entry.id}>{tab.renderItem(entry)}</React.Fragment>
             ))}
 
             {list.status === "loading" && (

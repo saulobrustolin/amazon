@@ -1,10 +1,6 @@
-import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 import { Product } from "../../products/entities/product.entity.js";
-
-enum Plataform {
-    SHOPEE = 'shopee',
-    ALIEXPRESS = 'aliexpress'
-}
+import { numericTransformer } from "../../../utils/utils.js";
 
 @Entity('pedidos')
 export class Order {
@@ -15,13 +11,13 @@ export class Order {
     @Column({ type: 'date', name: 'data_envio' })
     submissionDate: string;
 
-    @Column({ type: 'decimal', name: 'custo_centavos' })
+    @Column({ type: 'decimal', name: 'custo_centavos', precision: 10, scale: 2, transformer: numericTransformer })
     cost: number;
 
-    @Column({ type: 'decimal', name: 'preco_centavos' })
+    @Column({ type: 'decimal', name: 'preco_centavos', precision: 10, scale: 2, transformer: numericTransformer })
     price: number;
 
-    @Column({ type: 'decimal', name: 'comissao_bps' })
+    @Column({ type: 'decimal', name: 'comissao_bps', precision: 10, scale: 2, transformer: numericTransformer })
     comission: number;
 
     @Column({ type: 'text', name: 'fornecedor_url' })
