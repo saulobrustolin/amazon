@@ -23,35 +23,35 @@ export const Orders = () => {
 
     const orders = useOrders(pagination);
 
-    const handleUpsert = async (order: Order | NewOrder) => {
-        await api.put('/orders', order)
-            .then(() => {
-                toast.add({
-                    title: "Pedido criado",
-                    description: ""
-                });
-                queryClient.invalidateQueries({ queryKey: ['orders'] });
-            })
-            .catch(err => toast.add({
-                title: 'Pedido falhou',
-                description: err
-            }));
-    }
+    // const handleUpsert = async (order: Order | NewOrder) => {
+    //     await api.put('/orders', order)
+    //         .then(() => {
+    //             toast.add({
+    //                 title: "Pedido criado",
+    //                 description: ""
+    //             });
+    //             queryClient.invalidateQueries({ queryKey: ['orders'] });
+    //         })
+    //         .catch(err => toast.add({
+    //             title: 'Pedido falhou',
+    //             description: err
+    //         }));
+    // }
 
-    const handleDelete = async (order: Order) => {
-        await api.delete(`/orders/${order.id}`)
-            .then(() => {
-                toast.add({
-                    title: "Deleção concluída",
-                    description: `Pedido nº${order.id} foi excluída`
-                });
-                queryClient.invalidateQueries({ queryKey: ['orders'] });
-            })
-            .catch(err => toast.add({
-                title: "Erro na deleção do pedido",
-                description: err
-            }));
-    }
+    // const handleDelete = async (order: Order) => {
+    //     await api.delete(`/orders/${order.id}`)
+    //         .then(() => {
+    //             toast.add({
+    //                 title: "Deleção concluída",
+    //                 description: `Pedido nº${order.id} foi excluída`
+    //             });
+    //             queryClient.invalidateQueries({ queryKey: ['orders'] });
+    //         })
+    //         .catch(err => toast.add({
+    //             title: "Erro na deleção do pedido",
+    //             description: err
+    //         }));
+    // }
 
     return (
         <div>
