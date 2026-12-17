@@ -225,6 +225,28 @@ export function SectionCards({ data }: { data: DashboardResponse | undefined }) 
             <div className="text-muted-foreground">Meets growth projections</div>
           </CardFooter> */}
         </Card>
+        <Card className="@container/card">
+          <CardHeader>
+            <CardDescription>Pagamento ciclo atual </CardDescription>
+            <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
+              {data ? formatMoney(data.nextPayment) : <Spinner />}
+            </CardTitle>
+            {/* <CardAction>
+              <Badge variant="outline">
+                <RiArrowUpLine
+                />
+                +4.5%
+              </Badge>
+            </CardAction> */}
+          </CardHeader>
+          {/* <CardFooter className="flex-col items-start gap-1.5 text-sm">
+            <div className="line-clamp-1 flex gap-2 font-medium">
+              Steady performance increase{" "}
+              <RiArrowUpLine className="size-4" />
+            </div>
+            <div className="text-muted-foreground">Meets growth projections</div>
+          </CardFooter> */}
+        </Card>
       </div>
     </div>
   )

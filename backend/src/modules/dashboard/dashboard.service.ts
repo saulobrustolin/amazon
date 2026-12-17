@@ -4,6 +4,7 @@ import { Order } from '../orders/entities/order.entity.js';
 import { Repository } from 'typeorm';
 import { DashboardDto } from './dtos/dashboard.dto.js';
 import { Payment } from '../payments/entities/payment.entity.js';
+import { loopAmazon } from './utils/loopAmazon.js';
 
 @Injectable()
 export class DashboardService {
@@ -16,8 +17,9 @@ export class DashboardService {
 
     async dashboard(): Promise<DashboardDto> {
         const from = daysAgo(30);
+        const { start, end } = loopAmazon();
 
-        const [orders, expenses, orderNotUpdated, payment] = await Promise.all([
+        const [orders, expenses, orderNotUpdated, payment, nextPayment] = await Promise.all([
             this.repo
                 .createQueryBuilder('o')
                 .select('COALESCE(SUM(o.preco_centavos * (1 - o.comissao_bps / 100)), 0)', 'invoicing')
@@ -38,6 +40,13 @@ export class DashboardService {
                 .select('COALESCE(SUM(f.price * (1 - f.comission / 100)), 0)', 'total')
                 .where('f.deliveredOn >= :from', { from })
                 .getRawOne<{ total: string }>(),
+
+            this.repo
+                .createQueryBuilder('f')
+                .select('COALESCE(SUM(f.price * (1 - f.comission / 100)), 0)', 'total')
+                .where(`f.deliveredOn + INTERVAL '8 days' >= :start`, { start })
+                .andWhere(`f.deliveredOn + INTERVAL '8 days' < :end`, { end })
+                .getRawOne<{ total: string }>(),
         ]);
 
         const invoicing = toNumber(orders?.invoicing);
@@ -55,7 +64,8 @@ export class DashboardService {
             orderNotUpdated,
             margin: percentage(grossProfit, invoicing),
             roi: percentage(netProfit, cost),
-            payment: toNumber(payment?.total)
+            payment: toNumber(payment?.total),
+            nextPayment: toNumber(nextPayment?.total)
         };
     }
 }

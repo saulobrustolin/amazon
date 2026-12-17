@@ -4,7 +4,6 @@ export const product = z.object({
     id: z.number(),
     asin: z.string().max(10),
     name: z.string(),
-    amazonUrl: z.string(),
     supplierUrl: z.string(),
     cost: z.number(),
     price: z.number(),
