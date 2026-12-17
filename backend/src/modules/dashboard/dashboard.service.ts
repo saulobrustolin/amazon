@@ -44,8 +44,7 @@ export class DashboardService {
             this.repo
                 .createQueryBuilder('f')
                 .select('COALESCE(SUM(f.price * (1 - f.comission / 100)), 0)', 'total')
-                .where(`f.deliveredOn + INTERVAL '8 days' >= :start`, { start })
-                .andWhere(`f.deliveredOn + INTERVAL '8 days' < :end`, { end })
+                .where(`f.deliveredOn + INTERVAL '8 days' BETWEEN :start AND :end`, { start, end })
                 .getRawOne<{ total: string }>(),
         ]);
 
