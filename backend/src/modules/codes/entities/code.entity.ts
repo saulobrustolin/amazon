@@ -1,4 +1,4 @@
-import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 
 export enum StatusCode {
     WaitingAction = "AGUARDANDO_DESPACHO",
@@ -6,9 +6,25 @@ export enum StatusCode {
     Pending = "PENDENTE",
     Processing = "PROCESSANDO",
     Validated = "VALIDADO",
+    ValidatedWithoutCity = "VALIDADO_SEM_CIDADE",
 }
 
 @Entity('codigos')
+@Index('ix_codigos_postagem_codigo_status_validade', ['code', 'post'], {
+    where: `"status" = 'VALIDADO'::codigos_status_enum`
+})
+@Index('ix_codigos_sem_cidade', ['id', 'updatedAt'], {
+    where: `"status" = 'VALIDADO_SEM_CIDADE'::codigos_status_enum`
+})
+@Index('ix_codigos_pendente', ['id'], {
+    where: `"status" = 'PENDENTE'::codigos_status_enum`
+})
+@Index('ix_codigos_aguardando', ['id'], {
+    where: `"status" = 'AGUARDANDO_DESPACHO'::codigos_status_enum`
+})
+@Index('ix_codigos_aguardando_sem_cidade', ['id'], {
+    where: `"status" = 'AGUARDANDO_DESPACHO'::codigos_status_enum AND destino IS NULL`
+})
 export class Code {
 
     @PrimaryGeneratedColumn()
@@ -20,7 +36,7 @@ export class Code {
     @Column({ type: 'varchar', length: 255, name: 'destino', nullable: true })
     to: string | null;
 
-    @Column({ type: 'timestamp', name: 'postagem', nullable: true })
+    @Column({ type: 'date', name: 'postagem', nullable: true })
     post: Date | null;
 
     @Column({ type: 'enum', enum: StatusCode, default: StatusCode.Pending })

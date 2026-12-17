@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, Index } from 'typeorm';
 
 export enum Role {
     ADMIN = 'admin',
@@ -6,6 +6,7 @@ export enum Role {
     EMPLOYEE = 'employee'
 };
 
+@Index('ix_users_id', ['email'])
 @Entity('users')
 export class User {
     @PrimaryGeneratedColumn('uuid')

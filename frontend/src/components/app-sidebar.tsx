@@ -16,7 +16,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar"
-import { RiAddLine, RiCommandLine, RiInboxLine, RiNotificationLine, RiReceiptLine } from "@remixicon/react"
+import { RiAddLine, RiBox1Line, RiCommandLine, RiInboxLine, RiNotificationLine, RiWalletLine } from "@remixicon/react"
 import type { User } from "@/auth/ProtectedRoute"
 import { getOrders } from "@/features/orders/services/orders.service"
 import { formatDate, useDebouncedValue } from "@/lib/utils"
@@ -27,6 +27,8 @@ import { OrderCard, type OrderItem } from "@/features/orders/components/order.ca
 import { Link } from "react-router-dom"
 import { getPayments } from "@/features/payments/services/payments.service"
 import { PaymentCard, type PaymentItem } from "@/features/payments/components/payment.component"
+import { getProducts } from "@/features/products/services/product.service"
+import { ProductCard, type ProductItem } from "@/features/products/components/product.component"
 
 type BaseItem = { id: string }
 
@@ -112,7 +114,7 @@ const navMain: NavItem<any>[] = [
     id: "pagamentos",
     title: "Pagamentos",
     url: "/payments",
-    icon: <RiReceiptLine />,
+    icon: <RiWalletLine />,
     isActive: true,
     searchPlaceholder: "Digite o pagamento...",
     fetchItems: async ({ page, query, signal }) => {
@@ -131,6 +133,31 @@ const navMain: NavItem<any>[] = [
       }
     },
     renderItem: (item) => <PaymentCard item={item} />,
+  }),
+  defineNavItem<ProductItem>({
+    id: "produtos",
+    title: "Produtos",
+    url: "/products",
+    icon: <RiBox1Line />,
+    isActive: true,
+    searchPlaceholder: "Digite o pagamento...",
+    fetchItems: async ({ page, query, signal }) => {
+      const response = await getProducts({ page, limit: PAGE_SIZE, query }, signal);
+
+      return {
+        items: response.data.map((o) => ({
+          id: String(o.id),
+          asin: o.asin,
+          name: o.name,
+          cost: o.cost,
+          price: o.price,
+          isActive: o.isActive,
+          createdAt: formatDate(o.createdAt),
+        })),
+        hasMore: response.meta.totalPages > page,
+      }
+    },
+    renderItem: (item) => <ProductCard item={item} />,
   }),
 ]
 

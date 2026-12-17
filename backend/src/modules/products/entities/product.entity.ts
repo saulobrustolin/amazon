@@ -1,4 +1,4 @@
-import { Column, CreateDateColumn, Entity, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { Column, CreateDateColumn, Entity, Index, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 import { Order } from "../../orders/entities/order.entity.js";
 import { numericTransformer } from "../../../utils/utils.js";
 
@@ -7,6 +7,8 @@ export enum Supplier {
     ALIEXPRESS = 'aliexpress'
 }
 
+@Index('ix_produtos_id', ['id'])
+@Index('ix_produtos_criado_em', ['createdAt'])
 @Entity('produtos')
 export class Product {
 
@@ -18,9 +20,6 @@ export class Product {
 
     @Column({ type: 'text', name: 'nome' })
     name: string;
-
-    @Column({ type: 'text', name: 'amazon_url' })
-    urlAmazon: string;
 
     @Column({ type: 'text', name: 'fornecedor_url' })
     urlSupplier: string;
