@@ -32,4 +32,7 @@ export class DashboardDto {
 
     @IsNumber()
     nextPayment: number;
+
+    @IsNumber()
+    balance: number;
 }

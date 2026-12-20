@@ -9,4 +9,5 @@ export interface DashboardResponse {
     netProfit: number;
     payment: number;
     nextPayment: number;
+    balance: number;
 }

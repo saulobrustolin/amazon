@@ -19,7 +19,7 @@ export class DashboardService {
         const from = daysAgo(30);
         const { start, end } = loopAmazon();
 
-        const [orders, expenses, orderNotUpdated, payment, nextPayment] = await Promise.all([
+        const [orders, expenses, orderNotUpdated, payment, nextPayment, balance] = await Promise.all([
             this.repo
                 .createQueryBuilder('o')
                 .select('COALESCE(SUM(o.preco_centavos * (1 - o.comissao_bps / 100)), 0)', 'invoicing')
@@ -46,6 +46,11 @@ export class DashboardService {
                 .select('COALESCE(SUM(f.price * (1 - f.comission / 100)), 0)', 'total')
                 .where(`f.deliveredOn + INTERVAL '8 days' BETWEEN :start AND :end`, { start, end })
                 .getRawOne<{ total: string }>(),
+
+            this.repo
+                .createQueryBuilder('f')
+                .select('COALESCE(SUM(f.price * (1 - f.comission / 100)), 0)', 'total')
+                .getRawOne<{ total: string }>(),
         ]);
 
         const invoicing = toNumber(orders?.invoicing);
@@ -64,7 +69,8 @@ export class DashboardService {
             margin: percentage(grossProfit, invoicing),
             roi: percentage(netProfit, cost),
             payment: toNumber(payment?.total),
-            nextPayment: toNumber(nextPayment?.total)
+            nextPayment: toNumber(nextPayment?.total),
+            balance: toNumber(balance?.total)
         };
     }
 }
