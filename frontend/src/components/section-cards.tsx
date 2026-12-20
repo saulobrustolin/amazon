@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/card"
 import type { DashboardResponse } from "@/features/dashboard/types/dashboard.type"
 import { Spinner } from "./ui/spinner"
-import { formatMoney } from "@/lib/utils"
+import { cn, formatMoney } from "@/lib/utils"
 import { queryClient } from "@/lib/query-client"
 import { Button } from "./ui/button"
 import type { UseQueryResult } from "@tanstack/react-query"
@@ -25,7 +25,7 @@ export function SectionCards({ query }: { query: UseQueryResult<DashboardRespons
         <Card className="@container/card">
           <CardHeader>
             <CardDescription>Balanço</CardDescription>
-            <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
+            <CardTitle className={cn("text-2xl font-semibold tabular-nums @[250px]/card:text-3xl", query.data && query.data.balance > 0 ? "text-green-400" : "text-destructive")}>
               {query.data ? formatMoney(query.data.balance) : <Spinner />}
             </CardTitle>
           </CardHeader>
