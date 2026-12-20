@@ -52,10 +52,14 @@ export class CodeOrderService {
             batches.map(async (b, idx) => {
                 try {
                     const res = await this.cainiaoHttp.get<CodeResponseDto>('', {
-                        query: { mailNos: b },
+                        query: {
+                            mailNos: b,
+                            lang: 'en-US',
+                            language: 'en-US',
+                        },
                     });
                     if (!res.data.success) return [];
-                    return res.data.module.filter(
+                    return res.data.data.filter(
                         (i) => i.status === StatusCode.Delivered,
                     );
                 } catch (error) {
