@@ -53,7 +53,7 @@ export class CodeOrderService {
                 try {
                     const res = await this.cainiaoHttp.get<CodeResponseDto>('', {
                         query: {
-                            mailNos: b,
+                            mailNos: b.join(','),
                             lang: 'en-US',
                             language: 'en-US',
                         },
