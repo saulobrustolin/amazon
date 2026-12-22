@@ -5,7 +5,7 @@ import { HttpClientModule as NestHttpClientModule } from '@nestjs/http-client';
     imports: [
         NestHttpClientModule.register({
             name: 'cainiao',
-            baseUrl: 'https://track.cainiao.com/coe/trace/queryDetail',
+            baseUrl: 'https://global.cainiao.com/global/detail.json',
             timeout: '45s',
         }),
     ],

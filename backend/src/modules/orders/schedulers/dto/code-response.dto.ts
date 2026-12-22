@@ -36,5 +36,5 @@ export class CodeResponseDto {
     success: boolean;
 
     @IsArray()
-    data: CodeModuleResponseDto[]
+    module: CodeModuleResponseDto[]
 }
