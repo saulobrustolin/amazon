@@ -27,7 +27,7 @@ export class CodeOrderService {
     }
 
     @Cron(
-        '0 0,3,6,9,12,15,18,21 * * *', {
+        '5 0,3,6,9,12,15,18,21,22 * * *', {
         timeZone: 'America/Sao_Paulo',
         waitForCompletion: true,
     })
@@ -58,6 +58,7 @@ export class CodeOrderService {
                             language: 'en-US',
                         },
                     });
+                    console.log(res);
                     if (!res.data.success) return [];
                     return res.data.data.filter(
                         (i) => i.status === StatusCode.Delivered,
