@@ -27,7 +27,7 @@ export class CodeOrderService {
     }
 
     @Cron(
-        '5 0,3,6,9,12,15,18,21,22 * * *', {
+        '10 0,3,6,9,12,15,18,21,22 * * *', {
         timeZone: 'America/Sao_Paulo',
         waitForCompletion: true,
     })
