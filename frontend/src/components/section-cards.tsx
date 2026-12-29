@@ -24,7 +24,7 @@ export function SectionCards({ query }: { query: UseQueryResult<DashboardRespons
       <Button className="w-fit" variant="outline" onClick={handleUpdate}>{query.isFetching ? <Spinner /> : 'Atualizar'}</Button>
       <div className="flex flex-col gap-6">
         <div className="flex flex-col gap-2.5">
-          <h1 className="font-mono text-lg">Indicadores de controle</h1>
+          <h1 className="font-mono text-md font-medium">Indicadores de controle</h1>
           <div className="grid grid-cols-1 gap-4 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card *:data-[slot=card]:shadow-xs @xl/main:grid-cols-2 @5xl/main:grid-cols-4 dark:*:data-[slot=card]:bg-card">
             <Card className="@container/card">
               <CardHeader>
@@ -54,7 +54,7 @@ export function SectionCards({ query }: { query: UseQueryResult<DashboardRespons
         </div>
         <Separator />
         <div className="flex flex-col gap-2.5">
-          <h1 className="font-mono text-lg">Indicadores gerais</h1>
+          <h1 className="font-mono text-md font-medium">Indicadores gerais</h1>
           <div className="grid grid-cols-1 gap-4 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card *:data-[slot=card]:shadow-xs @xl/main:grid-cols-2 @5xl/main:grid-cols-4 dark:*:data-[slot=card]:bg-card">
             <Card className="@container/card">
               <CardHeader>
@@ -116,7 +116,7 @@ export function SectionCards({ query }: { query: UseQueryResult<DashboardRespons
         </div>
         <Separator />
         <div className="flex flex-col gap-2.5">
-          <h1 className="font-mono text-lg">Indicadores do ciclo de pagamento atual</h1>
+          <h1 className="font-mono text-md font-medium">Indicadores do ciclo de pagamento atual</h1>
           <div className="grid grid-cols-1 gap-4 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card *:data-[slot=card]:shadow-xs @xl/main:grid-cols-2 @5xl/main:grid-cols-4 dark:*:data-[slot=card]:bg-card">
             <Card className="@container/card">
               <CardHeader>
