@@ -13,20 +13,20 @@ export class DashboardService {
         private readonly repo: Repository<Order>,
 
         @InjectRepository(Payment)
-        private readonly expenseRepo: Repository<Payment>,
+        private readonly paymentRepo: Repository<Payment>,
     ) { }
 
     async dashboard(): Promise<DashboardDto> {
         const from = daysAgo(30);
         const { start, end } = loopAmazon();
 
-        const [ordersPeriod, ordersTotals, expenses, orderNotUpdated, nextPayment] = await Promise.all([
+        const [ordersPeriod, ordersTotals, expenses, incomes, orderNotUpdated, nextPayment] = await Promise.all([
             this.repo
                 .createQueryBuilder('o')
                 .select('CAST(COALESCE(SUM(o.preco_centavos * (1 - o.comissao_bps / 100)), 0) AS FLOAT)', 'invoicing')
                 .addSelect('CAST(COALESCE(SUM(o.custo_centavos), 0) AS FLOAT)', 'cost')
                 .addSelect('CAST(COALESCE(SUM(o.preco_centavos), 0) AS FLOAT)', 'billing')
-                .where('o.createdAt BETWEEN :start AND :end', { start, end })
+                .where('o.createdAt >= :from', { from })
                 .getRawOne<{
                     invoicing: number,
                     cost: number,
@@ -44,10 +44,10 @@ export class DashboardService {
                     billing: number
                 }>(),
 
-            this.expenseRepo
+            this.paymentRepo
                 .createQueryBuilder('e')
                 .select(
-                    'CAST(COALESCE(SUM(CASE WHEN e.createdAt >= :from THEN e.valor_centavos ELSE 0 END), 0) AS FLOAT)',
+                    `CAST(COALESCE(SUM(CASE WHEN e.createdAt >= :from THEN e.valor_centavos ELSE 0 END), 0) AS FLOAT)`,
                     'period',
                 )
                 .addSelect(
@@ -55,6 +55,24 @@ export class DashboardService {
                     'total',
                 )
                 .setParameter('from', from)
+                .where(`e.type = 'expense'`)
+                .getRawOne<{
+                    period: number;
+                    total: number;
+                }>(),
+
+            this.paymentRepo
+                .createQueryBuilder('e')
+                .select(
+                    `CAST(COALESCE(SUM(CASE WHEN e.createdAt >= :from THEN e.valor_centavos ELSE 0 END), 0) AS FLOAT)`,
+                    'period',
+                )
+                .addSelect(
+                    'CAST(COALESCE(SUM(e.valor_centavos), 0) AS FLOAT)',
+                    'total',
+                )
+                .setParameter('from', from)
+                .where(`e.type = 'income'`)
                 .getRawOne<{
                     period: number;
                     total: number;
@@ -81,6 +99,7 @@ export class DashboardService {
         const totalCost = ordersTotals?.cost ?? 0;
         const totalBilling = ordersTotals?.billing ?? 0;
         const totalExpenses = expenses?.total ?? 0;
+        const totalIncomes = incomes?.total ?? 0;
 
         const totalGrossProfit = totalInvoicing - totalCost;
         const totalNetProfit = totalGrossProfit - totalExpenses;
@@ -110,7 +129,7 @@ export class DashboardService {
             control: {
                 fixedExpenses: periodExpenses,
                 orderNotUpdated,
-                balance: totalInvoicing - totalCost - totalExpenses,
+                balance: totalInvoicing - totalCost - totalExpenses + totalIncomes,
             }
         };
     }
