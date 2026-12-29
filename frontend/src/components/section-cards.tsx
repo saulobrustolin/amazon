@@ -12,6 +12,7 @@ import { cn, formatMoney } from "@/lib/utils"
 import { queryClient } from "@/lib/query-client"
 import { Button } from "./ui/button"
 import type { UseQueryResult } from "@tanstack/react-query"
+import { Separator } from "./ui/separator"
 
 export function SectionCards({ query }: { query: UseQueryResult<DashboardResponse, Error> }) {
   const handleUpdate = () => {
@@ -19,10 +20,10 @@ export function SectionCards({ query }: { query: UseQueryResult<DashboardRespons
   }
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-1">
       <Button className="w-fit" variant="outline" onClick={handleUpdate}>{query.isFetching ? <Spinner /> : 'Atualizar'}</Button>
       <div className="flex flex-col gap-6">
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-2.5">
           <h1 className="font-mono text-lg">Indicadores de controle</h1>
           <div className="grid grid-cols-1 gap-4 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card *:data-[slot=card]:shadow-xs @xl/main:grid-cols-2 @5xl/main:grid-cols-4 dark:*:data-[slot=card]:bg-card">
             <Card className="@container/card">
@@ -51,7 +52,8 @@ export function SectionCards({ query }: { query: UseQueryResult<DashboardRespons
             </Card>
           </div>
         </div>
-        <div className="flex flex-col gap-4">
+        <Separator />
+        <div className="flex flex-col gap-2.5">
           <h1 className="font-mono text-lg">Indicadores gerais</h1>
           <div className="grid grid-cols-1 gap-4 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card *:data-[slot=card]:shadow-xs @xl/main:grid-cols-2 @5xl/main:grid-cols-4 dark:*:data-[slot=card]:bg-card">
             <Card className="@container/card">
@@ -112,7 +114,8 @@ export function SectionCards({ query }: { query: UseQueryResult<DashboardRespons
             </Card>
           </div>
         </div>
-        <div className="flex flex-col gap-4">
+        <Separator />
+        <div className="flex flex-col gap-2.5">
           <h1 className="font-mono text-lg">Indicadores do ciclo de pagamento atual</h1>
           <div className="grid grid-cols-1 gap-4 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card *:data-[slot=card]:shadow-xs @xl/main:grid-cols-2 @5xl/main:grid-cols-4 dark:*:data-[slot=card]:bg-card">
             <Card className="@container/card">
