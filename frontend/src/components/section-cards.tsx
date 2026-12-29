@@ -12,7 +12,6 @@ import { cn, formatMoney } from "@/lib/utils"
 import { queryClient } from "@/lib/query-client"
 import { Button } from "./ui/button"
 import type { UseQueryResult } from "@tanstack/react-query"
-import { Separator } from "./ui/separator"
 
 export function SectionCards({ query }: { query: UseQueryResult<DashboardResponse, Error> }) {
   const handleUpdate = () => {
