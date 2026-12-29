@@ -41,43 +41,42 @@ export class ProductsService {
         return paginate(result, pagination);
     }
 
+
     async upsert(dto: UpsertProductDto): Promise<IProduct> {
-        const data = {
-            asin: dto.asin,
-            name: dto.name,
-            urlAmazon: dto.urlAmazon,
-            urlSupplier: dto.urlSupplier,
-            supplier: dto.supplier,
-            cost: dto.cost,
-            price: dto.price,
-            comission: dto.comission,
-            cpa: dto.cpa,
-            isActive: dto.isActive,
-            variantions: dto.variantions,
-            unit: dto.unit
-        }
+        const isUpdate = dto.id !== undefined;
 
-        if (dto.id) {
-            const existing = await this.repo.preload({ id: dto.id, ...data });
+        const errors = await validate(dto, {
+            groups: [isUpdate ? 'update' : 'create'],
+            whitelist: true,
+        });
 
-            if (!existing)
-                throw new NotFoundException(`O produto n°${dto.id} não foi encontrado`)
-
-            const errors = await validate(dto, { groups: ['update'] });
-            if (errors.length > 0) {
-                throw new BadRequestException(errors);
-            }
-
-            return toProduct(await this.repo.save(existing));
-        }
-
-        const errors = await validate(dto, { groups: ['create'] });
         if (errors.length > 0) {
             throw new BadRequestException(errors);
         }
 
+        const {
+            id,
+            ...data
+        } = dto;
+
+        if (isUpdate) {
+            const existing = await this.repo.preload({
+                id,
+                ...data,
+            });
+
+            if (!existing) {
+                throw new NotFoundException(
+                    `O produto n°${id} não foi encontrado`
+                );
+            }
+            const saved = await this.repo.save(existing);
+
+            return toProduct(saved);
+        }
+
         const saved = await this.repo.save(
-            this.repo.create(data),
+            this.repo.create(data)
         );
 
         return toProduct(saved);
