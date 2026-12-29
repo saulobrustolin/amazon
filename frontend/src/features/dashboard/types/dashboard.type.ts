@@ -1,13 +1,23 @@
-export interface DashboardResponse {
+export interface ObjectDasboardResponse {
+    cost: number;
+    invoicing: number;
+    billing: number;
+    netProfit: number;
+    margin: number;
     roi: number;
     grossProfit: number;
+}
+
+export interface ControlDashboardResponse {
     orderNotUpdated: number;
-    invoicing: number;
-    cost: number;
-    margin: number;
     fixedExpenses: number;
-    netProfit: number;
-    payment: number;
-    nextPayment: number;
     balance: number;
+}
+
+export interface DashboardResponse {
+    total: ObjectDasboardResponse,
+    period: ObjectDasboardResponse & {
+        nextPayment: number;
+    },
+    control: ControlDashboardResponse
 }

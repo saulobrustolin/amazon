@@ -1,38 +1,52 @@
-import { IsNumber, IsPositive } from "class-validator";
+import { IsNumber, IsObject, IsPositive } from "class-validator";
 
-export class DashboardDto {
+export class ObjectDashboardDto {
 
     @IsNumber()
     invoicing: number;
 
     @IsNumber()
-    grossProfit: number;
-
-    @IsNumber()
-    roi: number;
-
-    @IsNumber()
-    @IsPositive()
-    orderNotUpdated: number;
+    billing: number;
 
     @IsNumber()
     cost: number;
 
     @IsNumber()
-    margin: number;
-
-    @IsNumber()
-    fixedExpenses: number;
+    grossProfit: number;
 
     @IsNumber()
     netProfit: number;
 
     @IsNumber()
-    payment: number;
+    roi: number;
 
     @IsNumber()
-    nextPayment: number;
+    margin: number;
+}
+
+export class ControlDasboardDto {
+    
+    @IsNumber()
+    @IsPositive()
+    orderNotUpdated: number;
+
+    @IsNumber()
+    fixedExpenses: number;
 
     @IsNumber()
     balance: number;
+}
+
+export class DashboardDto {
+
+    @IsObject()
+    total: ObjectDashboardDto;
+
+    @IsObject()
+    period: ObjectDashboardDto & {
+        nextPayment: number;
+    };
+
+    @IsObject()
+    control: ControlDasboardDto;
 }

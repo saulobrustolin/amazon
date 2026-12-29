@@ -20,24 +20,28 @@ export class DashboardService {
         const from = daysAgo(30);
         const { start, end } = loopAmazon();
 
-        const [ordersPeriod, ordersTotals, expenses, orderNotUpdated, payment, nextPayment] = await Promise.all([
+        const [ordersPeriod, ordersTotals, expenses, orderNotUpdated, nextPayment] = await Promise.all([
             this.repo
                 .createQueryBuilder('o')
                 .select('CAST(COALESCE(SUM(o.preco_centavos * (1 - o.comissao_bps / 100)), 0) AS FLOAT)', 'invoicing')
                 .addSelect('CAST(COALESCE(SUM(o.custo_centavos), 0) AS FLOAT)', 'cost')
-                .where('o.createdAt >= :from', { from })
+                .addSelect('CAST(COALESCE(SUM(o.preco_centavos), 0) AS FLOAT)', 'billing')
+                .where('o.createdAt BETWEEN :start AND :end', { start, end })
                 .getRawOne<{
                     invoicing: number,
-                    cost: number
+                    cost: number,
+                    billing: number
                 }>(),
 
             this.repo
                 .createQueryBuilder('o')
                 .select('CAST(COALESCE(SUM(o.preco_centavos * (1 - o.comissao_bps / 100)), 0) AS FLOAT)', 'invoicing')
                 .addSelect('CAST(COALESCE(SUM(o.custo_centavos), 0) AS FLOAT)', 'cost')
+                .addSelect('CAST(COALESCE(SUM(o.preco_centavos), 0) AS FLOAT)', 'billing')
                 .getRawOne<{
                     invoicing: number,
-                    cost: number
+                    cost: number,
+                    billing: number
                 }>(),
 
             this.expenseRepo
@@ -61,43 +65,53 @@ export class DashboardService {
             this.repo
                 .createQueryBuilder('f')
                 .select('CAST(COALESCE(SUM(f.price * (1 - f.comission / 100)), 0) AS FLOAT)', 'total')
-                .where('f.deliveredOn >= :from', { from })
-                .getRawOne<{ total: number }>(),
-
-            this.repo
-                .createQueryBuilder('f')
-                .select('CAST(COALESCE(SUM(f.price * (1 - f.comission / 100)), 0) AS FLOAT)', 'total')
                 .where(`f.deliveredOn + INTERVAL '8 days' BETWEEN :start AND :end`, { start, end })
                 .getRawOne<{ total: number }>(),
         ]);
 
         const periodInvoicing = ordersPeriod?.invoicing ?? 0;
         const periodCost = ordersPeriod?.cost ?? 0;
+        const periodBilling = ordersPeriod?.billing ?? 0;
+        const periodExpenses = expenses?.period ?? 0;
+
+        const periodGrossProfit = periodInvoicing - periodCost;
+        const periodNetProfit = periodGrossProfit - periodExpenses;
 
         const totalInvoicing = ordersTotals?.invoicing ?? 0;
         const totalCost = ordersTotals?.cost ?? 0;
-
-        const periodExpenses = expenses?.period ?? 0;
+        const totalBilling = ordersTotals?.billing ?? 0;
         const totalExpenses = expenses?.total ?? 0;
 
-        const paymentTotal = payment?.total ?? 0;
+        const totalGrossProfit = totalInvoicing - totalCost;
+        const totalNetProfit = totalGrossProfit - totalExpenses;
+
         const nextPaymentTotal = nextPayment?.total ?? 0;
 
-        const grossProfit = periodInvoicing - periodCost;
-        const netProfit = grossProfit - periodExpenses;
-
         return {
-            invoicing: periodInvoicing,
-            cost: periodCost,
-            grossProfit,
-            fixedExpenses: periodExpenses,
-            netProfit,
-            orderNotUpdated,
-            margin: percentage(grossProfit, periodInvoicing),
-            roi: percentage(netProfit, periodCost),
-            payment: paymentTotal,
-            nextPayment: nextPaymentTotal,
-            balance: totalInvoicing - totalCost - totalExpenses,
+            period: {
+                invoicing: periodInvoicing,
+                cost: periodCost,
+                billing: periodBilling,
+                grossProfit: periodGrossProfit,
+                netProfit: periodNetProfit,
+                margin: percentage(periodGrossProfit, periodInvoicing),
+                roi: percentage(periodNetProfit, periodCost),
+                nextPayment: nextPaymentTotal,
+            },
+            total: {
+                invoicing: totalInvoicing,
+                cost: totalCost,
+                billing: totalBilling,
+                grossProfit: totalGrossProfit,
+                netProfit: totalNetProfit,
+                margin: percentage(totalGrossProfit, periodInvoicing),
+                roi: percentage(totalNetProfit, periodCost),
+            },
+            control: {
+                fixedExpenses: periodExpenses,
+                orderNotUpdated,
+                balance: totalInvoicing - totalCost - totalExpenses,
+            }
         };
     }
 }
