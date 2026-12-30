@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Put, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Put, Query } from '@nestjs/common';
 import { ProductsService } from './products.service.js';
 import { PaginationQueryDto } from '../../utils/pagination.js';
 import { IProduct } from './mappers/product.mapper.js';
@@ -21,5 +21,10 @@ export class ProductsController {
   @Put()
   async upsert(@Body() dto: UpsertProductDto): Promise<IProduct> {
     return await this.service.upsert(dto);
+  }
+
+  @Delete(':id')
+  async delete(@Param('id') id: number) {
+    return await this.service.delete(id);
   }
 }

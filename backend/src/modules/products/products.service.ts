@@ -81,4 +81,8 @@ export class ProductsService {
 
         return toProduct(saved);
     }
+
+    async delete(id: number) {
+        await this.repo.update({ id }, { isActive: false });
+    }
 }
