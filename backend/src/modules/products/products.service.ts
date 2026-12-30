@@ -33,6 +33,7 @@ export class ProductsService {
             skip: pagination.skip,
             take: pagination.limit,
             order: {
+                updatedAt: 'DESC',
                 createdAt: 'DESC',
                 name: 'DESC',
             }

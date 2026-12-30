@@ -1,4 +1,5 @@
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList } from "@/components/ui/combobox"
@@ -347,6 +348,7 @@ export const Orders = () => {
                         <TableHead>Preço</TableHead>
                         <TableHead>Custo</TableHead>
                         <TableHead>Comissão</TableHead>
+                        <TableHead>Margem líquida</TableHead>
                         <TableHead>Entregue</TableHead>
                         <TableHead className="text-right"></TableHead>
                     </TableRow>
@@ -369,38 +371,45 @@ export const Orders = () => {
                             </TableCell>
                         </TableRow>
                     ) : (
-                        rows.map(o => (
-                            <TableRow key={o.id}>
-                                <TableCell className="font-semibold font-mono">{o.order}</TableCell>
-                                <TableCell className="truncate max-w-xs">{o.name}</TableCell>
-                                <TableCell className="font-mono font-semibold">{o.code}</TableCell>
-                                <TableCell>{formatMoney(o.price)}</TableCell>
-                                <TableCell>{formatMoney(o.cost)}</TableCell>
-                                <TableCell>{(o.comission * 100).toFixed(1)}%</TableCell>
-                                <TableCell>
-                                    {o.deliveredOn
-                                        ? `Entregue há ${diffInDays(new Date(), new Date(o.deliveredOn))} dias`
-                                        : "-"}
-                                </TableCell>
-                                <TableCell className="text-right">
-                                    <DropdownMenu>
-                                        <DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="size-8"><MoreHorizontalIcon /><span className="sr-only">Abrir menu</span></Button>} />
-                                        <DropdownMenuContent align="end">
-                                            <DropdownMenuItem onClick={() => openForm("edit", o)}>
-                                                Editar
-                                            </DropdownMenuItem>
-                                            <DropdownMenuItem onClick={() => openForm("duplicate", o)}>
-                                                Duplicar
-                                            </DropdownMenuItem>
-                                            <DropdownMenuSeparator />
-                                            <DropdownMenuItem variant="destructive" onClick={() => openDelete(o)}>
-                                                Deletar
-                                            </DropdownMenuItem>
-                                        </DropdownMenuContent>
-                                    </DropdownMenu>
-                                </TableCell>
-                            </TableRow>
-                        ))
+                        rows.map(o => {
+                            const margin = ((o.price - o.cost - (o.price * (o.comission / 100))) / o.price) * 100;
+                            
+                            return (
+                                <TableRow key={o.id}>
+                                    <TableCell className="font-semibold font-mono">{o.order}</TableCell>
+                                    <TableCell className="truncate max-w-xs">{o.name}</TableCell>
+                                    <TableCell className="font-mono font-semibold">{o.code}</TableCell>
+                                    <TableCell>{formatMoney(o.price)}</TableCell>
+                                    <TableCell>{formatMoney(o.cost)}</TableCell>
+                                    <TableCell>{(o.comission * 100).toFixed(1)}%</TableCell>
+                                    <TableCell>
+                                        <Badge variant={margin >= 25 ? "success" : "destructive"}>{margin.toFixed(2).replace('.', ',')}%</Badge>
+                                    </TableCell>
+                                    <TableCell>
+                                        {o.deliveredOn
+                                            ? `Entregue há ${diffInDays(new Date(), new Date(o.deliveredOn))} dias`
+                                            : "-"}
+                                    </TableCell>
+                                    <TableCell className="text-right">
+                                        <DropdownMenu>
+                                            <DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="size-8"><MoreHorizontalIcon /><span className="sr-only">Abrir menu</span></Button>} />
+                                            <DropdownMenuContent align="end">
+                                                <DropdownMenuItem onClick={() => openForm("edit", o)}>
+                                                    Editar
+                                                </DropdownMenuItem>
+                                                <DropdownMenuItem onClick={() => openForm("duplicate", o)}>
+                                                    Duplicar
+                                                </DropdownMenuItem>
+                                                <DropdownMenuSeparator />
+                                                <DropdownMenuItem variant="destructive" onClick={() => openDelete(o)}>
+                                                    Deletar
+                                                </DropdownMenuItem>
+                                            </DropdownMenuContent>
+                                        </DropdownMenu>
+                                    </TableCell>
+                                </TableRow>
+                            )
+                        })
                     )}
                 </TableBody>
             </Table>
