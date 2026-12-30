@@ -413,6 +413,7 @@ export const Products = () => {
                         <TableHead>Nome</TableHead>
                         <TableHead>Custo</TableHead>
                         <TableHead>Preço</TableHead>
+                        <TableHead>Margem líquida</TableHead>
                         <TableHead>Fornecedor</TableHead>
                         <TableHead>Ativo</TableHead>
                         <TableHead className="text-right"></TableHead>
@@ -436,35 +437,42 @@ export const Products = () => {
                             </TableCell>
                         </TableRow>
                     ) : (
-                        rows.map(p => (
-                            <TableRow key={p.id}>
-                                <TableCell className="font-semibold font-mono">{p.asin}</TableCell>
-                                <TableCell className="truncate max-w-xs">{p.name}</TableCell>
-                                <TableCell>{formatMoney(p.cost)}</TableCell>
-                                <TableCell>{formatMoney(p.price)}</TableCell>
-                                <TableCell>{labelOf(suppliers, p.supplier)}</TableCell>
-                                <TableCell>
-                                    <Badge variant={p.isActive ? "success" : "destructive"}>{p.isActive ? "Ativo" : "Inativo"}</Badge>
-                                </TableCell>
-                                <TableCell className="text-right">
-                                    <DropdownMenu>
-                                        <DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="size-8"><MoreHorizontalIcon /><span className="sr-only">Abrir menu</span></Button>} />
-                                        <DropdownMenuContent align="end">
-                                            <DropdownMenuItem onClick={() => openForm("edit", p)}>
-                                                Editar
-                                            </DropdownMenuItem>
-                                            <DropdownMenuItem onClick={() => openForm("duplicate", p)}>
-                                                Duplicar
-                                            </DropdownMenuItem>
-                                            <DropdownMenuSeparator />
-                                            <DropdownMenuItem variant="destructive" onClick={() => openDelete(p)}>
-                                                Deletar
-                                            </DropdownMenuItem>
-                                        </DropdownMenuContent>
-                                    </DropdownMenu>
-                                </TableCell>
-                            </TableRow>
-                        ))
+                        rows.map(p => {
+                            const margin = ((p.price - p.cost - (p.price * (p.comission / 100))) / p.price) * 100;
+
+                            return (
+                                <TableRow key={p.id}>
+                                    <TableCell className="font-semibold font-mono">{p.asin}</TableCell>
+                                    <TableCell className="truncate max-w-xs">{p.name}</TableCell>
+                                    <TableCell>{formatMoney(p.cost)}</TableCell>
+                                    <TableCell>{formatMoney(p.price)}</TableCell>
+                                    <TableCell>
+                                        <Badge variant={margin >= 25 ? "success" : "destructive"}>{margin.toFixed(2).replace('.', ',')}%</Badge>
+                                    </TableCell>
+                                    <TableCell>{labelOf(suppliers, p.supplier)}</TableCell>
+                                    <TableCell>
+                                        <Badge variant={p.isActive ? "success" : "destructive"}>{p.isActive ? "Ativo" : "Inativo"}</Badge>
+                                    </TableCell>
+                                    <TableCell className="text-right">
+                                        <DropdownMenu>
+                                            <DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="size-8"><MoreHorizontalIcon /><span className="sr-only">Abrir menu</span></Button>} />
+                                            <DropdownMenuContent align="end">
+                                                <DropdownMenuItem onClick={() => openForm("edit", p)}>
+                                                    Editar
+                                                </DropdownMenuItem>
+                                                <DropdownMenuItem onClick={() => openForm("duplicate", p)}>
+                                                    Duplicar
+                                                </DropdownMenuItem>
+                                                <DropdownMenuSeparator />
+                                                <DropdownMenuItem variant="destructive" onClick={() => openDelete(p)}>
+                                                    Deletar
+                                                </DropdownMenuItem>
+                                            </DropdownMenuContent>
+                                        </DropdownMenu>
+                                    </TableCell>
+                                </TableRow>
+                            )
+                        })
                     )}
                 </TableBody>
             </Table>
