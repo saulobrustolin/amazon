@@ -4,7 +4,7 @@ import { Supplier } from "../entities/product.entity.js";
 export class UpsertProductDto {
 
     @IsOptional({ groups: ['update'] })
-    @IsNumber({}, { groups: ['create', 'update'] })
+    @IsNumber({}, { groups: ['update'] })
     id: number;
 
     @IsOptional({ groups: ['update'] })
@@ -16,10 +16,10 @@ export class UpsertProductDto {
     @IsNotEmpty({ groups: ['create', 'update'] })
     name: string;
 
-    @IsOptional({ groups: ['update'] })
+    @IsOptional({ groups: ['create', 'update'] })
     @IsString({ groups: ['create', 'update'] })
     @IsNotEmpty({ groups: ['create', 'update'] })
-    urlAmazon: string;
+    urlAmazon?: string;
 
     @IsOptional({ groups: ['update'] })
     @IsString({ groups: ['create', 'update'] })
@@ -45,19 +45,19 @@ export class UpsertProductDto {
     @IsNumber({}, { groups: ['create', 'update'] })
     comission: number;
 
-    @IsOptional({ groups: ['update'] })
+    @IsOptional({ groups: ['create', 'update'] })
     @IsNotEmpty({ groups: ['create', 'update'] })
     @IsNumber({}, { groups: ['create', 'update'] })
-    cpa: number;
+    cpa?: number;
 
     @IsOptional({ groups: ['update'] })
     @IsBoolean({ groups: ['create', 'update'] })
     isActive: boolean;
 
-    @IsOptional({ groups: ['update'] })
+    @IsOptional({ groups: ['create', 'update'] })
     @IsNotEmpty({ groups: ['create', 'update'] })
     @IsString({ groups: ['create', 'update'] })
-    variantions: string;
+    variantions?: string;
 
     @IsOptional({ groups: ['update'] })
     @IsNotEmpty({ groups: ['create', 'update'] })
