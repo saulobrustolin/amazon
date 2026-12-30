@@ -26,15 +26,15 @@ export class ProductsService {
         const query = pagination.query?.trim();
         const term = query ? `%${query.replace(/[\\%_]/g, '\\$&')}%` : undefined;
 
-        const where: FindOptionsWhere<Product>[] | undefined = term ? [{ name: ILike(term) }, ...(Number.isInteger(Number(query)) ? [{ id: Number(query) }] : [])] : undefined;
+        const where: FindOptionsWhere<Product>[] | undefined = term ? [{ name: ILike(term) }, { asin: ILike(term) }] : undefined;
 
         const result = await this.repo.findAndCount({
             where,
             skip: pagination.skip,
             take: pagination.limit,
             order: {
+                createdAt: 'DESC',
                 name: 'DESC',
-                id: 'ASC'
             }
         });
 
