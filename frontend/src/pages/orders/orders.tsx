@@ -372,7 +372,7 @@ export const Orders = () => {
                         </TableRow>
                     ) : (
                         rows.map(o => {
-                            const margin = ((o.price - o.cost - (o.price * (o.comission / 100))) / o.price) * 100;
+                            const margin = ((o.price - o.cost - (o.price * o.comission)) / o.price) * 100;
                             
                             return (
                                 <TableRow key={o.id}>
