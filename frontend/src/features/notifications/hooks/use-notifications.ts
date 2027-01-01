@@ -4,10 +4,10 @@ import { getNotifications } from "../services/notification.service";
 export function useNotifications(pagination: { pageIndex: number, pageSize: number }) {
     return useQuery({
         queryKey: ['notifications', pagination.pageIndex, pagination.pageSize],
-        queryFn: () => getNotifications({
-            page: pagination.pageIndex + 1,
+        queryFn: ({ signal }) => getNotifications({
+            page: pagination.pageIndex,
             limit: pagination.pageSize
-        }),
+        }, signal),
         placeholderData: keepPreviousData,
     });
 }

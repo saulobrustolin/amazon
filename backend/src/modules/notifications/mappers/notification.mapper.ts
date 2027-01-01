@@ -12,10 +12,10 @@ export interface INotification {
 export function toNotification(n: Notification): INotification {
     return {
         id: n.id,
-        title: `${n.order.id} / ${n.order.product.name}`,
-        description: `O pedido nº ${n.order.id} foi entregue. Acesse o painel para atualizar o código de rastreio.`,
+        title: `${n.order.order} / ${n.order.product.name}`,
+        description: `O pedido nº ${n.order.order} foi entregue. Acesse o painel para atualizar o código de rastreio.`,
         read: n.read,
-        url: `https://sellercentral.amazon.com.br/orders-v3/order/${n.order.id}`,
-        createdAt: n.createdAt.toLocaleDateString()
+        url: `https://sellercentral.amazon.com.br/orders-v3/order/${n.order.order}`,
+        createdAt: n.createdAt.toISOString()
     }
 }

@@ -1,3 +1,4 @@
+import { SearchInput } from "@/components/search-input"
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -259,9 +260,10 @@ const PaymentForm = ({ mode, payment, saving, onSubmit }: PaymentFormProps) => {
 }
 
 export const Payments = () => {
-    const [pagination, setPagination] = useState<{ pageIndex: number, pageSize: number }>({
+    const [pagination, setPagination] = useState<{ pageIndex: number, pageSize: number, query: string }>({
         pageIndex: 1,
         pageSize: 10,
+        query: "",
     })
     const [formDialog, setFormDialog] = useState<FormDialogState>({
         open: false,
@@ -385,11 +387,17 @@ export const Payments = () => {
 
     return (
         <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-1.5">
                 <Button size="sm" onClick={() => openForm("create")}>
                     <RiAddLine />
                     Novo pagamento
                 </Button>
+                <SearchInput
+                    label="Buscar pagamentos"
+                    placeholder="Buscar por descrição ou ID..."
+                    searching={payments.isPlaceholderData}
+                    onSearch={query => setPagination(p => ({ ...p, pageIndex: 1, query }))}
+                />
             </div>
             <Table>
                 <TableHeader>
@@ -452,7 +460,7 @@ export const Payments = () => {
             <div className="flex justify-between">
                 <Field orientation="horizontal" className="w-fit">
                     <FieldLabel htmlFor="select-rows-per-page">Linhas por página</FieldLabel>
-                    <Select value={String(pagination.pageSize)} onValueChange={(v: string | null) => setPagination({ pageIndex: 1, pageSize: Number(v) || 10 })}>
+                    <Select value={String(pagination.pageSize)} onValueChange={(v: string | null) => setPagination(p => ({ ...p, pageIndex: 1, pageSize: Number(v) || 10 }))}>
                         <SelectTrigger className="w-20" id="select-rows-per-page">
                             <SelectValue />
                         </SelectTrigger>

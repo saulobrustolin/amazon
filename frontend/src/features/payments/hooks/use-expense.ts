@@ -4,11 +4,11 @@ import { getPayments } from '../services/payments.service';
 export function usePayments(pagination: { pageIndex: number, pageSize: number, query?: string }) {
     return useQuery({
         queryKey: ['payments', pagination.pageIndex, pagination.pageSize, pagination.query],
-        queryFn: () => getPayments({
+        queryFn: ({ signal }) => getPayments({
             page: pagination.pageIndex,
             limit: pagination.pageSize,
             query: pagination.query
-        }),
+        }, signal),
         placeholderData: keepPreviousData,
     });
 }

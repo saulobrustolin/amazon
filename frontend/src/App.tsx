@@ -9,6 +9,8 @@ import { Products } from "./pages/products/products";
 import { Orders } from "./pages/orders/orders";
 import { Toaster } from "@/components/ui/toast";
 import { Payments } from "./pages/payments/payments";
+import { Notifications } from "./pages/notifications/notifications";
+import { Calculator } from "./pages/calculator/calculator";
 
 export function App() {
   return (
@@ -31,6 +33,14 @@ export function App() {
 
               <Route path="payments">
                 <Route index element={<Payments />} />
+              </Route>
+
+              <Route path="notifications">
+                <Route index element={<Notifications />} />
+              </Route>
+
+              <Route path="calculator">
+                <Route index element={<Calculator />} />
               </Route>
             </Route>
           </Route>

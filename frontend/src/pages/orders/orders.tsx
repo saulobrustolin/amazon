@@ -1,3 +1,5 @@
+import { SearchInput } from "@/components/search-input"
+import { SupplierLink } from "@/components/supplier-link"
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -20,7 +22,7 @@ import { useProducts } from "@/features/products/hooks/use-products"
 import { api } from "@/lib/api"
 import { queryClient } from "@/lib/query-client"
 import { diffInDays, formatMoney, useDebouncedValue } from "@/lib/utils"
-import { RiAddLine } from "@remixicon/react"
+import { RiAddLine, RiExternalLinkLine } from "@remixicon/react"
 import { MoreHorizontalIcon } from "lucide-react"
 import { useState, type ChangeEvent, type SubmitEvent } from "react"
 
@@ -56,7 +58,9 @@ type DeleteDialogState = {
     order: IOrder | null
 }
 
-const COLUMN_COUNT = 7
+const COLUMN_COUNT = 10
+
+const SELLER_ORDER_URL = "https://sellercentral.amazon.com.br/orders-v3/order"
 
 const FORM_COPY: Record<FormMode, { title: string, description: string, submit: string }> = {
     create: {
@@ -244,9 +248,10 @@ const OrderForm = ({ mode, order, saving, onSubmit }: OrderFormProps) => {
 }
 
 export const Orders = () => {
-    const [pagination, setPagination] = useState<{ pageIndex: number, pageSize: number }>({
+    const [pagination, setPagination] = useState<{ pageIndex: number, pageSize: number, query: string }>({
         pageIndex: 1,
         pageSize: 10,
+        query: "",
     })
     const [formDialog, setFormDialog] = useState<FormDialogState>({
         open: false,
@@ -333,11 +338,17 @@ export const Orders = () => {
 
     return (
         <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-1.5">
                 <Button size="sm" onClick={() => openForm("create")}>
                     <RiAddLine />
                     Novo pedido
                 </Button>
+                <SearchInput
+                    label="Buscar pedidos"
+                    placeholder="Buscar por pedido ou produto..."
+                    searching={orders.isPlaceholderData}
+                    onSearch={query => setPagination(p => ({ ...p, pageIndex: 1, query }))}
+                />
             </div>
             <Table>
                 <TableHeader>
@@ -345,6 +356,7 @@ export const Orders = () => {
                         <TableHead>Pedido</TableHead>
                         <TableHead>Nome</TableHead>
                         <TableHead>Código</TableHead>
+                        <TableHead>Fornecedor</TableHead>
                         <TableHead>Preço</TableHead>
                         <TableHead>Custo</TableHead>
                         <TableHead>Comissão</TableHead>
@@ -376,9 +388,23 @@ export const Orders = () => {
                             
                             return (
                                 <TableRow key={o.id}>
-                                    <TableCell className="font-semibold font-mono">{o.order}</TableCell>
+                                    <TableCell className="font-semibold font-mono">
+                                        <div className="flex items-center gap-2">
+                                            {o.order}
+                                            <Button
+                                                variant="outline"
+                                                size="icon-xs"
+                                                title="Ver pedido na Amazon"
+                                                aria-label={`Ver pedido ${o.order} na Amazon`}
+                                                onClick={() => window.open(`${SELLER_ORDER_URL}/${encodeURIComponent(o.order)}`, "_blank", "noopener,noreferrer")}
+                                            >
+                                                <RiExternalLinkLine />
+                                            </Button>
+                                        </div>
+                                    </TableCell>
                                     <TableCell className="truncate max-w-xs">{o.name}</TableCell>
                                     <TableCell className="font-mono font-semibold">{o.code}</TableCell>
+                                    <TableCell><SupplierLink address={o.supplier} /></TableCell>
                                     <TableCell>{formatMoney(o.price)}</TableCell>
                                     <TableCell>{formatMoney(o.cost)}</TableCell>
                                     <TableCell>{(o.comission * 100).toFixed(1)}%</TableCell>
@@ -416,7 +442,7 @@ export const Orders = () => {
             <div className="flex justify-between">
                 <Field orientation="horizontal" className="w-fit">
                     <FieldLabel htmlFor="select-rows-per-page">Linhas por página</FieldLabel>
-                    <Select value={String(pagination.pageSize)} onValueChange={(v: string | null) => setPagination({ pageIndex: 1, pageSize: Number(v) || 10 })}>
+                    <Select value={String(pagination.pageSize)} onValueChange={(v: string | null) => setPagination(p => ({ ...p, pageIndex: 1, pageSize: Number(v) || 10 }))}>
                         <SelectTrigger className="w-20" id="select-rows-per-page">
                             <SelectValue />
                         </SelectTrigger>
